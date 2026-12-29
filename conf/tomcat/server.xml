@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Standalone static front server example. Keep the API server on its existing port/context. -->
+<Server port="-1">
+  <Service name="WCPS-Web">
+    <Connector port="8080" protocol="HTTP/1.1" URIEncoding="UTF-8" />
+    <Engine name="WCPS-Web" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
+        <Valve className="org.apache.catalina.valves.rewrite.RewriteValve" />
+        <Context path="/wcps" docBase="C:/web-dev/wcps/wcps-web" />
+      </Host>
+    </Engine>
+  </Service>
+</Server>

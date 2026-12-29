@@ -1,0 +1,17 @@
+/* ==========================================================================
+ * File    : req-sub.css
+ * Desc    : 기안 작성(APR_REQ_SUB)의 화면 제목, 결재란, 빠진 항목 안내.
+ * 변경 내역 : 2026-12-28 결재란 스타일 복구, 빠진 항목 안내 추가
+ ========================================================================== */
+.approval-draft-page-title { margin: 0; font-size: 1.125rem; }
+.approval-line-hint,
+.approval-line-references { margin: 0 0 8px; color: var(--color-text-secondary); }
+.approval-line-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.approval-line-chip { display: grid; min-width: 112px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 6px; text-align: center; }
+.approval-line-chip > * { padding: 4px 8px; }
+.approval-line-chip span { border-bottom: 1px solid var(--color-border); background: var(--color-form-bg); font-size: 0.8125rem; font-weight: 700; }
+.approval-line-chip small { color: var(--color-text-secondary); }
+.approval-draft-missing { display: flex; flex-wrap: wrap; flex-basis: 100%; align-items: center; gap: 8px; color: var(--color-error); font-weight: 700; }
+.approval-draft-missing:empty { display: none; }
+.approval-draft-document > h2 + .button { justify-self: end; align-self: flex-end; width: auto; margin-bottom: 8px; }
+.approval-draft-missing .text-button { color: var(--color-error); text-decoration: underline; }

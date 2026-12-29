@@ -1,0 +1,54 @@
+/* ==========================================================================
+ * File    : leave.css
+ * Desc    : 휴가 신청(MYW_LEAVE). 연차 현황 한 줄 띠, 신청 폼(레이블 80px → 8px → 입력), 신청 내역.
+ * 변경 내역 : 2026-12-28 옛 규칙(_legacy-bridge.css)을 옮겨 정리
+ ========================================================================== */
+.leave-page > .management-heading { min-height: 44px; margin-bottom: 0; padding: 6px 12px; }
+.leave-page-title { margin: 0; color: var(--color-text-primary); font-size: 1.125rem; }
+
+.leave-page .leave-balance-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; padding: 8px 12px; }
+.leave-balance-panel .panel-heading { min-height: 0; margin: 0; padding: 0; border: 0; }
+.leave-balance-panel .panel-heading h2 { margin: 0; font-size: 1rem; }
+.leave-balance-grid { display: grid; flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: min(100%, 32rem); }
+.leave-balance-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); }
+.leave-balance-card span { color: var(--color-text-secondary); font-size: 0.8125rem; }
+.leave-balance-card strong { color: var(--color-text-primary); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.leave-balance-card--pending { border-color: #e8d69a; background: #fffaf0; }
+.leave-balance-card--available { border-color: #b8cce8; background: var(--color-brand-soft); }
+.leave-balance-card--available strong { color: var(--color-brand-strong); font-size: 1.25rem; }
+.leave-balance-error { display: flex; grid-column: 1 / -1; justify-content: space-between; align-items: center; gap: 8px; color: var(--color-error); }
+
+.leave-request-layout { display: grid; grid-template-columns: minmax(22rem, 0.8fr) minmax(32rem, 1.2fr); gap: 8px; align-items: start; }
+.leave-request-layout > .panel { min-width: 0; margin: 0; }
+.leave-request-layout .panel-heading { min-height: 36px; margin-bottom: 8px; }
+.leave-request-layout .panel-heading h2 { margin: 0; font-size: 1rem; }
+
+.leave-request__form { display: grid; gap: 8px; }
+.leave-page div.leave-request__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.leave-page .leave-request__fields .form-field { display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: center; margin: 0; }
+.leave-page .leave-request__fields .form-field > :not(:first-child) { grid-column: 2; }
+.leave-request__fields .form-control:disabled { color: var(--color-text-secondary); background: var(--color-background); }
+.leave-request__required .form-field-label::after { margin-left: 4px; color: var(--color-error); content: '*'; }
+.leave-request__hint { margin: 0; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.5; }
+.leave-request__hint:empty { display: none; }
+.leave-request__form > .leave-request__hint { padding: 8px 12px; border-radius: var(--radius-control); color: var(--color-brand-strong); background: var(--color-brand-soft); font-size: 0.875rem; font-weight: 700; }
+.leave-request__notice { margin: 0; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.5; }
+.leave-request__actions { display: flex; justify-content: flex-end; }
+.leave-request__actions .button { min-width: 8rem; }
+
+.leave-history-filter { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.leave-history-filter .button { margin-left: auto; }
+.leave-confirm dl { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px 12px; margin: 12px 0; }
+.leave-confirm dt { color: var(--color-text-secondary); font-weight: 700; }
+.leave-confirm dd { margin: 0; overflow-wrap: anywhere; }
+.leave-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+@media (width <= 75rem) {
+  .leave-request-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (width <= 48rem) {
+  .leave-balance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leave-request__actions .button { width: 100%; min-height: 44px; }
+  .leave-confirm dl { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,117 @@
+/* ==========================================================================
+ * File    : pages/admin-home.css
+ * Desc    : 관리자 홈(das/admin-home-screen.js) 전용 스타일
+ * 구성    : 머리글 → 상태 안내 → 핵심 지표 → 처리 대기·일정 → 이력·빠른 실행 → 전체 관리 업무
+ * 의존 공통 : base/variables.css 토큰, components/common.css 의 .panel
+ * 변경 내역 : 2026-12-27 - _legacy-bridge.css 에서 분리하고 배치 정리
+ * ========================================================================== */
+
+.admin-home { gap: var(--space-md); max-width: 100rem; margin: 0 auto; }
+.admin-home [hidden] { display: none; }
+.admin-home :is(a, button, input):focus-visible { outline: 2px solid var(--color-brand); outline-offset: var(--space-xs); }
+
+/* [머리글] 제목(왼쪽)과 기간·새로고침(오른쪽) */
+.admin-home__welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-top: var(--space-xs) solid var(--color-brand);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.admin-home__welcome h1 { margin: var(--space-xs) 0; font-size: 1.5rem; }
+.admin-home__welcome p { margin: 0; }
+.admin-home__eyebrow { color: var(--color-brand); font-size: 0.8125rem; font-weight: 700; }
+.admin-home__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-sm); }
+.admin-home__tools [aria-pressed='true'] { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand-strong); font-weight: 700; }
+
+/* [상태 안내] 여러 안내 문구를 한 상자에 모아 지표가 위로 오게 한다. */
+.admin-home__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.admin-home__status > p { margin: 0; padding: 0; }
+.admin-home__meta,
+.admin-home__empty,
+.admin-home__shortcut span { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.7; overflow-wrap: anywhere; }
+.admin-home__empty { margin: 0; padding: var(--space-md) 0; }
+
+/* [핵심 지표] 한 줄 4칸 */
+.admin-home__metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.admin-home__metric {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.admin-home__metric > strong { color: var(--color-brand-strong); font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+
+/* [처리 대기] 패널 안에서는 작은 칸 5개를 한 줄에 둔다. */
+.admin-home__counters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-sm); margin: var(--space-sm) 0 var(--space-md); }
+.admin-home__counters .admin-home__metric { justify-items: center; padding: var(--space-sm); text-align: center; word-break: keep-all; }
+.admin-home__counters .admin-home__metric > strong { font-size: 1.25rem; }
+
+/* [2열 영역] 왼쪽(표)을 넓게, 오른쪽을 좁게 */
+.admin-home__columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-md); align-items: stretch; }
+.admin-home > .panel,
+.admin-home__columns > .panel { min-width: 0; height: 100%; }
+
+.admin-home__tabs { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.admin-home__tabs [aria-pressed='true'] { background: var(--color-brand-soft); color: var(--color-brand-strong); }
+.admin-home__row-title { color: var(--color-text-primary); font-weight: 600; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
+.admin-home__link { color: var(--color-brand); font-size: 0.875rem; text-underline-offset: var(--space-xs); }
+
+/* [빠른 실행] */
+.admin-home__shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.admin-home__shortcut {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-brand-strong);
+  text-decoration: none;
+  word-break: keep-all;
+}
+
+.admin-home__shortcut:hover { background: var(--color-brand-soft); border-color: var(--color-brand); }
+.admin-home__operations { display: grid; gap: var(--space-md); }
+
+/* [전체 관리 업무] 업무 영역 8개가 4칸 × 2줄이 되게 한다. */
+.admin-home__search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.admin-home__search input { flex: 1 1 16rem; max-width: 28rem; }
+.admin-home__directory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-md); }
+.admin-home__category { display: flex; min-width: 0; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); overflow-wrap: anywhere; }
+.admin-home__category h3 { margin: 0; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-border); color: var(--color-brand-strong); font-size: 1rem; }
+
+@media (width <= 80rem) {
+  .admin-home__columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (width <= 64rem) {
+  .admin-home__directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-home__welcome { flex-direction: column; align-items: flex-start; }
+}
+
+@media (width <= 48rem) {
+  .admin-home__directory { grid-template-columns: minmax(0, 1fr); }
+  .admin-home__metric-grid,
+  .admin-home__shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-home__counters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-home__tools { justify-content: flex-start; }
+}

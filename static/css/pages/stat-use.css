@@ -1,0 +1,290 @@
+/* ==========================================================================
+ * File    : pages/stat-use.css
+ * Desc    : 사용 통계 대시보드의 검색·요약·차트 배치
+ * 주사용 화면: 사용 통계(OAM) - pages/oam/stat-use.html
+ * 의존 공통 : base/variables.css 토큰, components/common.css(.button·.search-box·.panel 등 공통 컴포넌트). common.css 의 @import 와 stat-use.html 의 <link> 로 이중
+ *     로드된다(캐스케이드 위치가 달라지므로 한쪽 제거 전 확인 [확인 필요])
+ * 변경 내역 : 2026-12-24 - 파일 머리 주석·클래스 사용 색인 추가
+ * [주의] 이 화면 전용 클래스만 둔다. 다른 화면에서도 쓰는 규칙은 components/ 로 승격한다(docs/css-standardization.md).
+ * [클래스 색인] 아래 "클래스 사용 색인" 주석에 패밀리별 사용처(공통 JS 컴포넌트·화면 JS·HTML)를 적었다.
+ ========================================================================== */
+/* [클래스 사용 색인] 이 파일 전체
+ * (자동 조사: JS·HTML 에 클래스명이 문자열로 등장하는 파일 기준. 템플릿 조합으로 만드는 동적 클래스는 누락될 수 있다 [확인 필요])
+ * 패밀리(클래스 수)  사용처(컴포넌트=공통 JS, 화면=화면 JS, HTML)  | 루트 클래스의 배치
+ *  .stats-dashboard-*  (17개)  [화면] pages/oam/if-mgt-screen.js, [화면] pages/oam/stat-use-screen.js  | .stats-dashboard__search → grid
+ *  .app-*  (4개)  [컴포넌트] core/include.js, [컴포넌트] core/layout.js, [HTML] pages/_layout/header.html 외 1
+ *  .form-*  (1개)  [컴포넌트] components/kit/admin-kit.js, [컴포넌트] components/form/form-field.js, [컴포넌트] components/kit/matrix-kit.js 외 55
+ *  .stats-*  (1개)  [화면] pages/oam/stat-use-screen.js
+ *  .summary-*  (1개)  [화면] pages/oam/stat-use-screen.js
+ *  .breadcrumb-*  (1개)  [컴포넌트] core/layout.js
+ *  .panel-*  (1개)  [컴포넌트] components/kit/admin-kit.js, [컴포넌트] components/kit/matrix-kit.js, [컴포넌트] components/kit/module-page.js 외 64
+ *  .table-*  (1개)  [컴포넌트] components/kit/admin-kit.js, [컴포넌트] components/kit/matrix-kit.js, [컴포넌트] components/kit/screen-kit.js 외 16
+ */
+
+/* [통계 대시보드] 조회 조건 영역 (oam/stat-use-screen.js)
+ * 역할: 배치 그리드 */
+.stats-dashboard__search {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-lg);
+}
+
+.stats-dashboard__search h2 {
+  margin: 0 0 var(--space-xs);
+  font-size: 1rem;
+}
+
+/* [통계 대시보드] 조회 조건 영역 외 2개 클래스 (oam/stat-use-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.stats-dashboard__search p,
+.stats-dashboard__hint,
+.stats-dashboard__status {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+/* [연계 시스템 관리 외 1개 화면] 요약·통계 카드 (oam/if-mgt-screen.js 외 1)
+ * 역할: 배치 플렉스 */
+.stats-dashboard__controls {
+  display: flex; /* 플렉스 배치 */
+  align-items: end;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기·여백 */
+.stats-dashboard__controls .form-field {
+  min-width: 9rem;
+  margin: 0;
+}
+
+/* [통계 대시보드] 작업 버튼 영역 외 1개 클래스 (oam/stat-use-screen.js)
+ * 역할: 배치 플렉스 */
+.stats-dashboard__report-actions,
+.stats-dashboard__presets {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* [통계 대시보드] 작업 버튼 영역 (oam/stat-use-screen.js)
+ * 역할: 정렬·간격 */
+.stats-dashboard__report-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+}
+
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 배치 그리드 */
+.stats-dashboard__summary {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-sm);
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 배치 그리드 */
+.stats-dashboard__cards {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* 5열 그리드 */
+  gap: var(--space-md);
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 여백·색·테두리 */
+.stats-dashboard__card {
+  margin: 0;
+  border-top: 3px solid var(--color-brand);
+}
+
+.stats-dashboard__card h2 {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 배치 그리드·크기 */
+.stats-dashboard__content {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-lg);
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+}
+
+/* [통계 대시보드] 요약·통계 카드 외 1개 클래스 (oam/stat-use-screen.js)
+ * 역할: 배치 그리드 */
+.stats-dashboard__columns,
+.stats-dashboard__quadrants {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.stats-dashboard__columns > *,
+.stats-dashboard__quadrants > * {
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 위치 relative·크기 */
+.stats-dashboard__chart {
+  position: relative; /* 자식 absolute 의 기준 위치 */
+  height: 12rem;
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 배치 그리드·여백 */
+.stats-dashboard__organization {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 크기 */
+.stats-dashboard progress {
+  width: 100%; /* 부모 너비에 맞춤 */
+  accent-color: var(--color-brand);
+}
+
+/* [통계 대시보드] 탭 (oam/stat-use-screen.js)
+ * 역할: 배치 플렉스·크기·동작·넘침 */
+.stats-dashboard__tabs {
+  display: flex; /* 플렉스 배치 */
+  gap: var(--space-xs);
+  overflow-x: auto; /* 넘치면 스크롤 */
+  max-width: 100%;
+}
+
+.stats-dashboard__tabs button {
+  flex-shrink: 0; /* 줄어들지 않음 */
+}
+
+.stats-dashboard__tabs [aria-selected="true"] {
+  color: var(--color-brand-strong);
+  border-color: var(--color-brand);
+  font-weight: 700;
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 여백 */
+.stats-dashboard__column-settings {
+  padding: var(--space-sm);
+}
+
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 여백·색·테두리 */
+.stats-dashboard__card .summary-value {
+  margin: 0;
+  color: var(--color-brand-strong);
+}
+
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백 */
+.stats-dashboard__table .stats-dashboard__hint {
+  margin-bottom: var(--space-md);
+}
+
+@media (max-width: 60rem) {
+  /* [통계 대시보드] 조회 조건 영역 (oam/stat-use-screen.js)
+   * 역할: 정렬·간격 */
+  .stats-dashboard__search {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  /* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+   * 역할: 정렬·간격 */
+  .stats-dashboard__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+
+  /* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+   * 역할: 정렬·간격 */
+  .stats-dashboard__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  /* [통계 대시보드] 요약·통계 카드 외 1개 클래스 (oam/stat-use-screen.js)
+   * 역할: 정렬·간격 */
+  .stats-dashboard__cards,
+  .stats-dashboard__quadrants {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [연계 시스템 관리 외 1개 화면] 요약·통계 카드 (oam/if-mgt-screen.js 외 1)
+   * 역할: 정렬·간격 */
+  .stats-dashboard__controls {
+    align-items: stretch;
+  }
+
+  /* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 기타 */
+  .stats-dashboard__controls .form-field {
+    flex-basis: 100%;
+  }
+}
+
+@media print {
+  /* [공통 컴포넌트] 요소 스타일 (컴포넌트 core/layout.js)
+   * 역할: 배치 숨김 */
+  body:has(.stats-dashboard) :is(.app-header, .app-sidebar, .breadcrumb) {
+    display: none; /* 숨김 */
+  }
+
+  /* [공통 컴포넌트] 본문 영역 (컴포넌트 core/layout.js)
+   * 역할: 배치 블록·크기·여백·동작·넘침 */
+  body:has(.stats-dashboard) :is(.app-layout, .app-content) {
+    display: block;
+    overflow: visible;
+    height: auto;
+    padding: 0;
+  }
+
+  /* [통계 대시보드] 작업 버튼 영역 외 2개 클래스 (oam/stat-use-screen.js)
+   * 역할: 배치 숨김 */
+  .stats-dashboard__report-actions,
+  .stats-dashboard__controls,
+  .stats-dashboard__presets {
+    display: none; /* 숨김 */
+  }
+
+  /* [통계 대시보드] 조회 조건 영역 외 3개 클래스 (oam/stat-use-screen.js)
+   * 역할: 배치 숨김 */
+  .stats-dashboard__search,
+  .stats-dashboard__tabs,
+  .stats-dashboard__column-settings,
+  .stats-dashboard button {
+    display: none; /* 숨김 */
+  }
+
+  /* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+   * 역할: 배치 블록 */
+  .stats-dashboard__columns {
+    display: block;
+  }
+
+  /* [공통] 영역 패널 (67개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+   * 역할: 기타 */
+  .stats-dashboard .panel {
+    break-inside: avoid;
+  }
+
+  /* [공통] 표 (19개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+   * 역할: 동작·넘침 */
+  .stats-dashboard .table-scroll {
+    overflow: visible;
+  }
+}
+
+/*
+[코드 리뷰]
+- 기능: 사용 통계(OAM) 화면의 레이아웃·상태 표시 스타일(36개 규칙)을 정의한다.
+- 데이터 흐름: 화면 JS 가 클래스를 붙여 DOM 생성 → 이 파일의 규칙이 배치·모양을 정하고 공통 모양은 components/common.css 가 정한다.
+- 개선점: TODO:[개선안] 화면 전용 규칙 중 다른 화면과 겹치는 것은 components/ 표준으로 흡수하고, 이 파일은 pages/overrides.css 로 축소한다.
+[초보자 핵심 개념]
+1) 클래스 선택자(.name): HTML/JS 가 요소에 붙인 class 이름과 일치하는 요소에만 규칙이 적용된다. 색인 주석이 그 JS 파일을 알려 준다.
+2) 루트 클래스 + 하위 선택자(.x-page .y): 화면 루트 아래에서만 적용되어 다른 화면의 같은 이름 클래스와 충돌하지 않게 한다.
+*/

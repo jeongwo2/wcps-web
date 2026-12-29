@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[PPT 화면정의서] ADM_DASH_MAIN - 관리자 홈</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-soft: #eef4ff;
+      --sb-navy: #0f172a;
+      --sb-border: #cbd5e1;
+      --callout-bg: #e11d48;
+      --text-main: #111827;
+      --text-sub: #475569;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: #e2e8f0;
+      color: var(--text-main);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 상단 화면 메타 · 캡처 보조 바 (화면명/소스명, 메뉴경로 표시) */
+    .sb-helper-bar {
+      width: 1280px;
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 12px;
+    }
+    .sb-meta-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sb-meta-badge {
+      background: #334155;
+      border: 1px solid #475569;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .sb-meta-badge strong {
+      color: #93c5fd;
+      margin-right: 4px;
+    }
+    .sb-helper-bar .btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .helper-btn {
+      background: #334155; color: #fff; border: 1px solid #475569;
+      padding: 5px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 12.5px;
+    }
+    .helper-btn.active { background: var(--callout-bg); border-color: var(--callout-bg); }
+
+    /* ===================================================================
+       PPT 16:9 와이드 슬라이드 표준 프레임 (1280px x 720px)
+       =================================================================== */
+    .ppt-slide {
+      width: 1280px;
+      height: 720px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. PPT 장표 상단 헤더바 (화면ID, 화면명, 경로, 작성정보) */
+    .ppt-header {
+      height: 46px;
+      background: var(--sb-navy);
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 190px 1fr 340px 130px;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      font-size: 12.5px;
+    }
+    .ppt-cell {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ppt-cell:last-child { border-right: none; justify-content: center; font-weight: 700; }
+    .ppt-id { font-weight: 800; color: #93c5fd; font-size: 13px; }
+    .ppt-title { font-weight: 800; font-size: 15px; }
+    .ppt-path { color: #cbd5e1; font-size: 12px; }
+
+    /* 2. PPT 슬라이드 본문: 좌측 UI 시안(900px) + 우측 기능 명세표(380px) */
+    .ppt-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 900px 380px;
+      min-height: 0;
+    }
+
+    /* 좌측 UI 시안 캔버스 */
+    .ui-canvas {
+      background: #f1f5f9;
+      padding: 10px;
+      border-right: 1.5px solid var(--sb-border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+
+    /* 콜아웃 번호 배지 (PPT 설명 번호 매칭용) */
+    .callout {
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--callout-bg);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      z-index: 20;
+      border: 1.5px solid #ffffff;
+    }
+    .hide-callouts .callout { display: none; }
+
+    /* UI 내부 축소 컴포넌트 (900px 폭에 맞춘 고밀도 렌더링) */
+    .mock-gnb {
+      position: relative;
+      height: 36px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 6px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .mock-gnb .search-box {
+      background: #1e293b; border: 1px solid #334155; color: #94a3b8;
+      padding: 3px 10px; border-radius: 4px; width: 220px; font-size: 11px;
+    }
+    .mock-switcher {
+      display: inline-flex; background: #1e293b; border-radius: 4px; padding: 2px; gap: 2px;
+    }
+    .mock-switcher span { padding: 2px 6px; border-radius: 3px; font-size: 10.5px; color: #94a3b8; }
+    .mock-switcher span.on { background: var(--primary); color: #fff; font-weight: 700; }
+
+    .mock-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 158px 1fr;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    /* 좌측 LNB */
+    .mock-lnb {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--sb-border);
+      border-radius: 6px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+    .lnb-tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+    .lnb-tab-row div {
+      text-align: center; padding: 4px 2px; border: 1px solid var(--sb-border);
+      border-radius: 4px; font-size: 10.5px; font-weight: 700;
+    }
+    .lnb-tab-row div.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .lnb-item { padding: 5px 6px; border-radius: 4px; font-weight: 600; color: #334155; }
+    .lnb-item.on {
+      background: var(--primary-soft); color: var(--primary);
+      border-left: 3px solid var(--primary); font-weight: 800;
+    }
+
+    /* 우측 메인 대시보드 영역 */
+    .mock-main {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    /* ② 상단 기간 필터 바 */
+    .mock-filter-bar {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--sb-border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+    .mock-radio-grp { display: inline-flex; gap: 4px; align-items: center; }
+    .mock-radio {
+      padding: 3px 8px; border: 1.5px solid #94a3b8; border-radius: 5px;
+      font-weight: 700; font-size: 11px; background: #fff;
+    }
+    .mock-radio.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+    /* ③ 4대 KPI 카드 */
+    .mock-kpi-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .mock-kpi {
+      background: #ffffff; border: 1px solid var(--sb-border); border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .mock-kpi .t { font-size: 11px; color: var(--text-sub); font-weight: 700; margin-bottom: 3px; }
+    .mock-kpi .v { font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+
+    /* ④ 중단 2열 그리드 */
+    .mock-mid-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 7px;
+    }
+    .mock-box {
+      position: relative;
+      background: #ffffff; border: 1px solid var(--sb-border); border-radius: 6px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .mock-box-hd {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 800; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0;
+    }
+    .mock-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 7px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 5px; font-size: 11px; gap: 6px;
+    }
+    .mock-row .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-btn {
+      padding: 2px 6px; border-radius: 4px; border: 1px solid #94a3b8;
+      background: #fff; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+    .mini-btn.pri { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mini-btn.err { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
+
+    /* ⑤ 하단 3열 그리드 */
+    .mock-bot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.05fr;
+      gap: 7px;
+    }
+    .quick-6 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    }
+    .quick-6 div {
+      text-align: center; padding: 6px 2px; border: 1px solid #cbd5e1;
+      border-radius: 4px; background: #f8fafc; font-size: 10.5px; font-weight: 700;
+    }
+
+    /* ⑥ 최하단 5열 허브 */
+    .mock-hub {
+      position: relative;
+      background: #ffffff; border: 1px solid var(--sb-border); border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .mock-hub-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px;
+    }
+    .hub-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 5px 7px;
+      font-size: 10.5px; line-height: 1.45;
+    }
+    .hub-card strong { display: block; border-bottom: 1px solid #cbd5e1; margin-bottom: 3px; padding-bottom: 2px; font-size: 11px; }
+
+    .pill { padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 800; }
+    .pill.ok { background: var(--success-soft); color: var(--success); }
+    .pill.err { background: var(--danger-soft); color: var(--danger); }
+    .pill.warn { background: var(--warning-soft); color: var(--warning); }
+
+    /* ===================================================================
+       우측 기능 명세(Description) 테이블 (380px 고정)
+       =================================================================== */
+    .spec-panel {
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .spec-title {
+      height: 32px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--sb-border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sb-navy);
+    }
+    .spec-table-wrap {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .spec-table th {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--sb-border);
+      border-right: 1px solid #e2e8f0;
+      padding: 5px 6px;
+      text-align: center;
+      font-weight: 800;
+      color: #334155;
+      position: sticky;
+      top: 0;
+    }
+    .spec-table td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 6px 7px;
+      vertical-align: top;
+    }
+    .spec-table td:first-child { text-align: center; font-weight: 800; width: 32px; }
+    .spec-table td:nth-child(2) { font-weight: 700; width: 88px; color: var(--primary); }
+    .no-badge {
+      display: inline-flex; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--callout-bg); color: #fff; font-size: 10.5px;
+      align-items: center; justify-content: center;
+    }
+    .db-tag {
+      display: inline-block; background: #eff6ff; color: #1e40af;
+      border: 1px solid #bfdbfe; border-radius: 3px; padding: 0 4px;
+      font-family: monospace; font-size: 10px; margin-top: 2px;
+    }
+
+    /* 인쇄 및 PDF 출력 시 툴바 숨김 */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sb-helper-bar { display: none; }
+      .ppt-slide { box-shadow: none; border: 1px solid #000; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 화면명/소스명 · 메뉴경로 표시 바 -->
+  <div class="sb-helper-bar">
+    <div class="sb-meta-info">
+      <span class="sb-meta-badge"><strong>화면명 / 소스명 :</strong> 관리자 홈 (ADM_DASH_MAIN) / /wcps/home.html</span>
+      <span class="sb-meta-badge"><strong>메뉴경로 :</strong> 관리자 포털 › 관리자 홈</span>
+    </div>
+    <div class="btns">
+      <button class="helper-btn active" id="btnToggleCallout" onclick="toggleCallouts()">🏷 콜아웃 번호 ON/OFF</button>
+      <button class="helper-btn" onclick="window.print()">🖨 PDF / 슬라이드 인쇄</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PPT 슬라이드 본체 (1280px x 720px 고정)
+       ===================================================================== -->
+  <section class="ppt-slide" id="pptSlide">
+    <!-- PPT 상단 메타 헤더 -->
+    <header class="ppt-header">
+      <div class="ppt-cell ppt-id">화면ID: ADM_DASH_MAIN</div>
+      <div class="ppt-cell ppt-title">관리자 홈 (전사 운영 관제 · 즉시조치 · 감사로그 통합 대시보드)</div>
+      <div class="ppt-cell ppt-path">경로: /wcps/home.html (관리자 포털 › 관리자 홈)</div>
+      <div class="ppt-cell">Ver 1.0 | 2026-11</div>
+    </header>
+
+    <!-- PPT 슬라이드 본문 (좌측 UI 시안 + 우측 기능 명세) -->
+    <div class="ppt-body">
+      <!-- [좌측] UI 와이어프레임 시안 -->
+      <div class="ui-canvas">
+        <!-- ① 공통 헤더 -->
+        <div class="mock-gnb">
+          <span class="callout">1</span>
+          <div><strong>[☰] 사내 통합 포털</strong></div>
+          <div class="search-box">🔍 통합검색 (메뉴·사원·코드 Ctrl+K)</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>⭐(4) 🔔(5) 👤홍길동▾</span>
+            <div class="mock-switcher">
+              <span>사용자용</span><span class="on">●관리자용</span><span>개발자용</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-workspace">
+          <!-- 좌측 LNB -->
+          <aside class="mock-lnb">
+            <span class="callout">2</span>
+            <div class="lnb-tab-row">
+              <div class="on">●전체메뉴</div>
+              <div>○즐겨찾기</div>
+            </div>
+            <div style="border:1px solid #cbd5e1; border-radius:4px; padding:3px 6px; font-size:10.5px; color:#94a3b8;">메뉴명·코드 필터</div>
+            <div class="lnb-item on">▣ 관리자 홈 ◀</div>
+            <div style="font-size:10px; color:#64748b; padding-left:6px;">└ 서비스·회의실·교육</div>
+            <div class="lnb-item">📡 운영 (OAM) ▸</div>
+            <div class="lnb-item">👥 조직·사용자 ▸</div>
+            <div class="lnb-item">🔑 권한 관리 ▸</div>
+            <div class="lnb-item">⚙️ 시스템 관리 ▸</div>
+            <div class="lnb-item">📢 콘텐츠 관리 ▸</div>
+            <div class="lnb-item">🛠 업무지원 운영 ▸</div>
+          </aside>
+
+          <!-- 우측 메인 컨텐츠 -->
+          <div class="mock-main">
+            <!-- ③ 상단 기간 필터 바 -->
+            <div class="mock-filter-bar">
+              <span class="callout">3</span>
+              <div>기업형 통합 포털 › 관리자 › <strong>관리자 홈</strong></div>
+              <div class="mock-radio-grp">
+                <span>기준:</span>
+                <span class="mock-radio on">● 오늘</span>
+                <span class="mock-radio">○ 7일</span>
+                <span class="mock-radio">○ 30일</span>
+                <span class="mock-radio">🔄 새로고침</span>
+                <span class="mock-radio">❓ 도움말</span>
+              </div>
+            </div>
+
+            <!-- ④ 상단 4대 관제 KPI 카드 -->
+            <div class="mock-kpi-grid">
+              <span class="callout">4</span>
+              <div class="mock-kpi">
+                <div class="t">👥 금일 접속자(활성)</div>
+                <div class="v"><span>418/450명</span><span class="pill ok">정상 ›</span></div>
+              </div>
+              <div class="mock-kpi">
+                <div class="t">🔒 잠금계정(즉시조치)</div>
+                <div class="v"><span style="color:var(--danger)">2 건</span><span class="pill err">긴급 ›</span></div>
+              </div>
+              <div class="mock-kpi">
+                <div class="t">❌ 배치실패(야간연계)</div>
+                <div class="v"><span style="color:var(--warning)">1 건</span><span class="pill warn">오류 ›</span></div>
+              </div>
+              <div class="mock-kpi">
+                <div class="t">🛡 보안감사정보</div>
+                <div class="v"><span>3 건</span><span class="pill warn">주의 ›</span></div>
+              </div>
+            </div>
+
+            <!-- ⑤·⑥ 중단 2열 그리드 -->
+            <div class="mock-mid-grid">
+              <!-- ⑤ 좌측: 계정 잠금 · 권한 신청 즉시 처리 -->
+              <div class="mock-box">
+                <span class="callout">5</span>
+                <div class="mock-box-hd">
+                  <span>🔒 계정 잠금 · 권한 신청 즉시 처리 (대기 3건)</span>
+                </div>
+                <div class="mock-row">
+                  <span class="txt">[잠금] 김영업(영업1팀·kim_sale) · 비번5회오류</span>
+                  <span class="mini-btn pri">🔓 잠금해제</span>
+                </div>
+                <div class="mock-row">
+                  <span class="txt">[잠금] 이물류(출고팀·lee_logi) · 비번5회오류</span>
+                  <span class="mini-btn pri">🔓 잠금해제</span>
+                </div>
+                <div class="mock-row">
+                  <span class="txt">[권한] 정구매(구매팀) ➔ '구매발주승인자'</span>
+                  <span><span class="mini-btn pri">✓승인</span> <span class="mini-btn err">✕반려</span></span>
+                </div>
+                <div style="font-size:10.5px; color:var(--primary); font-weight:700; display:flex; justify-content:space-between;">
+                  <span>📌 내 처리 대기: 권한승인 1건 | Q&amp;A미답변 4건</span>
+                  <span>전체 ›</span>
+                </div>
+              </div>
+
+              <!-- ⑥ 우측: 주요 변경 이력 · 최근 오류 -->
+              <div class="mock-box">
+                <span class="callout">6</span>
+                <div class="mock-box-hd">
+                  <span>📜 변경 이력 · 최근 오류</span>
+                  <span style="font-size:10.5px;">[●주요변경이력] [○최근오류(2)]</span>
+                </div>
+                <div class="mock-row">
+                  <span class="txt">[권한] 박관리 ➔ 출고팀 '등록·수정' 추가</span>
+                  <span class="mini-btn">상세</span>
+                </div>
+                <div class="mock-row">
+                  <span class="txt">[계정] 시스템 ➔ kim_sale 5회오류 잠금</span>
+                  <span class="mini-btn">상세</span>
+                </div>
+                <div class="mock-row">
+                  <span class="txt" style="color:var(--danger)">[오류] 물류 품목동기화 Timeout (04:00)</span>
+                  <span class="mini-btn err">로그</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ⑦ 하단 3열 그리드 -->
+            <div class="mock-bot-grid">
+              <!-- 좌: 연계 배치 현황 -->
+              <div class="mock-box">
+                <span class="callout">7</span>
+                <div class="mock-box-hd"><span>🔄 연계 배치 현황</span></div>
+                <div class="mock-row"><span class="txt">[인사] 조직동기화</span><span class="pill ok">성공✅</span></div>
+                <div class="mock-row"><span class="txt">[보안] 90일미접속</span><span class="pill ok">성공✅</span></div>
+                <div class="mock-row"><span class="txt">[물류] 품목동기화</span><span class="mini-btn err">🔄재실행</span></div>
+              </div>
+
+              <!-- 중: 시스템 상태 · 오늘 일정 -->
+              <div class="mock-box">
+                <div class="mock-box-hd"><span>🟢 상태 · 📅 오늘 일정</span></div>
+                <div style="background:var(--success-soft); color:var(--success); padding:4px 6px; border-radius:4px; font-size:10.5px; font-weight:800;">
+                  🟢 WAS/DB 정상 (42ms · CPU 28%)
+                </div>
+                <div class="mock-row"><span class="txt">14:00 보안감사 로그 정기점검</span></div>
+                <div class="mock-row"><span class="txt">17:00 신규입사자 4명 권한배정</span></div>
+              </div>
+
+              <!-- 우: 빠른 실행 -->
+              <div class="mock-box">
+                <div class="mock-box-hd"><span>⚡ 빠른 실행</span><span style="font-size:10px;">[●빠른실행][○운영]</span></div>
+                <div class="quick-6">
+                  <div>🔑 권한그룹</div>
+                  <div>🌳 메뉴관리</div>
+                  <div>🏷️ 공통코드</div>
+                  <div>🏢 조직부서</div>
+                  <div>👤 사용자</div>
+                  <div>📜 감사로그</div>
+                </div>
+                <div style="font-size:10px; color:var(--text-sub);">퀵: [서비스신청유형][회의실][교육]</div>
+              </div>
+            </div>
+
+            <!-- ⑧ 최하단 5대 관리 업무 허브 -->
+            <div class="mock-hub">
+              <span class="callout">8</span>
+              <div style="font-size:11.5px; font-weight:800;">🗂️ 전체 관리 업무 바로가기 (5대 핵심 관리 도메인)</div>
+              <div class="mock-hub-grid">
+                <div class="hub-card"><strong>📡 운영감사</strong>• 운영현황/로그<br>• 배치·연계운영</div>
+                <div class="hub-card"><strong>👥 조직·사용자</strong>• 부서/사용자관리<br>• 직급·겸직발령</div>
+                <div class="hub-card"><strong>🔑 권한관리</strong>• 역할/그룹권한<br>• 메뉴·예외권한</div>
+                <div class="hub-card"><strong>⚙️ 시스템관리</strong>• 공통코드/메시지<br>• 프로그램·보안</div>
+                <div class="hub-card"><strong>📢 콘텐츠관리</strong>• 공지/배너팝업<br>• 게시판·설문</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [우측] PPT 기능 명세(Description) 테이블 -->
+      <aside class="spec-panel">
+        <div class="spec-title">
+          <span>📋 화면 기능 명세 (Screen Specification)</span>
+          <span style="color:var(--primary);">API / DB 매핑</span>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>영역명</th>
+                <th>상세 동작 및 처리 규칙 (Event / API / DB)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="no-badge">1</span></td>
+                <td>공통 헤더<br>(GNB)</td>
+                <td>• 단일 행 고정 헤더. 통합검색(Ctrl+K), 즐겨찾기, 미확인 알림 카운트 표시.<br>• 포털 모드 전환([사용자용/관리자용/개발자용]) 제공.</td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">2</span></td>
+                <td>좌측 메뉴<br>(LNB)</td>
+                <td>• 전체메뉴 / 즐겨찾기 탭 전환 및 실시간 메뉴명·화면코드 필터링.<br><span class="db-tag">TB_MENU</span> <span class="db-tag">TB_USER_FAVORITE</span></td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">3</span></td>
+                <td>조회 기준<br>기간 필터</td>
+                <td>• [오늘 / 7일 / 30일] 시니어 대형 선택박스(44px) 클릭 시 KPI 및 로그 비동기 갱신.<br>• <code>GET /api/adm/dashboard/summary?period=</code></td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">4</span></td>
+                <td>4대 관제<br>KPI 카드</td>
+                <td>• 접속자·잠금계정·배치실패·보안감사 건수 실시간 집계.<br>• 카드 클릭 시 해당 상세 관리 화면으로 필터 적용 직행.<br><span class="db-tag">TB_USER</span> <span class="db-tag">TB_BATCH_JOB</span> <span class="db-tag">TB_SYS_LOG</span></td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">5</span></td>
+                <td>계정잠금·권한<br>즉시 처리</td>
+                <td>• <strong>[🔓잠금해제]</strong>: 사유 입력 모달 확인 후 잠금 해제 및 감사로그 적재.<br>• <strong>[✓승인/✕반려]</strong>: 권한 신청 즉시 처리.<br><span class="db-tag">TB_AUTH_REQUEST</span> <span class="db-tag">TB_MASTER_CHANGE_HIS</span></td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">6</span></td>
+                <td>변경이력·<br>최근오류</td>
+                <td>• [주요 변경 이력] ↔ [최근 오류] 탭 전환. 최근 5건 요약 및 상세 팝업 제공.<br><span class="db-tag">TB_MASTER_CHANGE_HIS</span> <span class="db-tag">TB_SYS_LOG</span></td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">7</span></td>
+                <td>연계배치·일정<br>빠른실행</td>
+                <td>• 실패 배치 <strong>[🔄재실행]</strong> 클릭 시 확인 모달 후 비동기 재시작.<br>• WAS/DB 헬스체크 및 당일 관리자 일정, 자주 쓰는 6대 메뉴 퀵버튼 제공.</td>
+              </tr>
+              <tr>
+                <td><span class="no-badge">8</span></td>
+                <td>5대 관리업무<br>통합 허브</td>
+                <td>• 운영감사·조직사용자·권한·시스템·콘텐츠 5대 도메인 하위 메뉴 원클릭 이동 (권한 보유 메뉴만 활성).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    function toggleCallouts() {
+      const slide = document.getElementById('pptSlide');
+      const btn = document.getElementById('btnToggleCallout');
+      const hidden = slide.classList.toggle('hide-callouts');
+      btn.classList.toggle('active', !hidden);
+    }
+  </script>
+</body>
+</html>

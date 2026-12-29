@@ -1,0 +1,15 @@
+/* ==========================================================================
+ * File    : approval-guide.css
+ * Desc    : 전자결재 공통 안내(업무 순서 메뉴, 할 일, 용어 설명)
+ * 변경 내역 : 2026-12-28 신규
+ ========================================================================== */
+.approval-guide { display: grid; gap: 8px; min-width: 0; padding: 12px 16px; border: 1px solid var(--color-border, #D8E0EA); border-radius: 8px; background: #FFFFFF; }
+.approval-guide-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+main .approval-guide .approval-guide-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--color-brand); border-radius: 20px; color: var(--color-brand); font-weight: 700; text-decoration: none; }
+main .approval-guide .approval-guide-nav a[aria-current="page"] { background: var(--color-brand); color: #FFFFFF; }
+.approval-guide-todo { margin: 0; font-weight: 600; }
+.approval-guide-terms summary { cursor: pointer; color: var(--color-brand); }
+.approval-guide-terms dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 4px 20px; margin: 8px 0 0; }
+.approval-guide-terms dl div { display: flex; gap: 8px; }
+.approval-guide-terms dt { flex: 0 0 3rem; font-weight: 700; }
+.approval-guide-terms dd { margin: 0; }

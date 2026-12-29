@@ -1,0 +1,635 @@
+/* ==========================================================================
+ * File    : pages/batch-mgt.css
+ * Desc    : 배치 관리 화면의 제목·검색·작업 목록·실행 이력 레이아웃
+ * 주사용 화면: 배치 관리(OAM) - pages/oam/batch-mgt.html
+ * 의존 공통 : base/variables.css 토큰, components/common.css(.button·.search-box·.panel 등 공통 컴포넌트). common.css 의 @import 순서로 로드된다
+ * 변경 내역 : 2026-12-24 - 파일 머리 주석·클래스 사용 색인 추가
+ * [주의] 이 화면 전용 클래스만 둔다. 다른 화면에서도 쓰는 규칙은 components/ 로 승격한다(docs/css-standardization.md).
+ * [클래스 색인] 아래 "클래스 사용 색인" 주석에 패밀리별 사용처(공통 JS 컴포넌트·화면 JS·HTML)를 적었다.
+ ========================================================================== */
+/* [클래스 사용 색인] 이 파일 전체
+ * (자동 조사: JS·HTML 에 클래스명이 문자열로 등장하는 파일 기준. 템플릿 조합으로 만드는 동적 클래스는 누락될 수 있다 [확인 필요])
+ * 패밀리(클래스 수)  사용처(컴포넌트=공통 JS, 화면=화면 JS, HTML)  | 루트 클래스의 배치
+ *  .batch-search-*  (4개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-search-actions → flex
+ *  .batch-control-*  (3개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-control-actions → flex
+ *  .batch-history-*  (3개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-history-panel
+ *  .batch-heading-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-heading → flex
+ *  .batch-summary-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-summary-actions → flex
+ *  .batch-row-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-row-actions → flex
+ *  .form-*  (2개)  [컴포넌트] components/kit/admin-kit.js, [컴포넌트] components/form/form-field.js, [컴포넌트] components/kit/matrix-kit.js 외 57
+ *  .batch-radio-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-radio-field
+ *  .batch-job-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-job-scroll
+ *  .batch-cron-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-cron-kr → block
+ *  .batch-modal-*  (2개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-modal-form → grid
+ *  .batch-management-*  (1개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-management-page
+ *  .batch-breadcrumb-*  (1개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-breadcrumb → inline-block
+ *  .batch-screen-*  (1개)  [화면] pages/oam/batch-mgt-screen.js  | .batch-screen-code → inline-block
+ *  … 외 26개 패밀리(클래스가 적은 순)
+ */
+
+/* [배치 운영] 화면 전체 레이아웃 컨테이너 (oam/batch-mgt-screen.js)
+ * 역할: 정렬·간격·크기 */
+.batch-management-page {
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: none;
+  gap: 8px;
+}
+
+/* [배치 운영] 제목 영역 (oam/batch-mgt-screen.js)
+ * 역할: 배치 플렉스·크기·여백·색·테두리 */
+.batch-heading {
+  min-height: 44px;
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [배치 운영] 요소 스타일 외 2개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 배치 인라인 블록·글자 */
+.batch-breadcrumb,
+.batch-screen-code,
+.batch-base-time {
+  display: inline-block;
+  font-size: 0.8125rem;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.batch-screen-code {
+  margin-left: 12px;
+  color: var(--color-text-secondary);
+  font-family: monospace;
+}
+
+/* [배치 운영] 제목 영역 외 4개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.batch-heading-actions,
+.batch-summary-actions,
+.batch-control-actions,
+.batch-row-actions,
+.batch-search-actions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+}
+
+/* [배치 운영] 조회 조건 영역 (oam/batch-mgt-screen.js)
+ * 역할: 배치 그리드·여백·색·테두리 */
+.batch-search-box {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [공통] 입력 폼 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 크기·글자 */
+.batch-field .form-field-label,
+.batch-date-field .form-field-label {
+  width: 80px;
+  min-width: 80px;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기·색·테두리 */
+.batch-field .form-control,
+.batch-date-field .form-control {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [배치 운영] 입력 항목 (oam/batch-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.batch-radio-field {
+  border: 0;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 배치 인라인 플렉스·크기·여백·색·테두리 */
+.batch-radio {
+  display: inline-flex;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+  margin-right: 0;
+  color: var(--color-text-primary);
+}
+
+.batch-radio input {
+  width: 16px;
+  height: 16px;
+}
+
+/* [배치 운영] 요약·통계 카드 (oam/batch-mgt-screen.js)
+ * 역할: 배치 플렉스·크기·여백·색·테두리 */
+.batch-summary-bar {
+  display: flex; /* 플렉스 배치 */
+  min-height: 44px;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [배치 운영] 상태 표시 (oam/batch-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.batch-chips {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* [배치 운영] 상태 표시 (oam/batch-mgt-screen.js)
+ * 역할: 글자 */
+.batch-total-chip {
+  font-weight: 700;
+}
+
+/* [배치 운영] 상태 표시 (oam/batch-mgt-screen.js)
+ * 역할: 크기·색·테두리 */
+.batch-count-chip {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  border: 1px solid #b8c4d4;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: #f8fafc;
+  color: #263d5a;
+}
+
+/* [배치 운영] 영역 패널 외 1개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 크기·여백·동작·넘침 */
+.batch-jobs-panel,
+.batch-history-panel {
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* 넘치는 부분 숨김 */
+}
+
+/* [배치 운영] 제목 영역 (oam/batch-mgt-screen.js)
+ * 역할: 크기·여백 */
+.batch-panel-heading {
+  min-height: 42px;
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+  padding: 8px 12px;
+}
+
+.batch-panel-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* [배치 운영] 요소 스타일 외 1개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.batch-job-scroll,
+.batch-history-scroll {
+  max-height: 300px;
+  overflow: auto; /* 넘치면 스크롤 */
+  border-top: 1px solid var(--color-border);
+}
+
+/* [배치 운영] 요소 스타일 외 2개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 크기 */
+.batch-job-grid,
+.batch-history-grid,
+.batch-step-grid {
+  width: 100%; /* 부모 너비에 맞춤 */
+  table-layout: fixed;
+}
+
+/* [배치 운영] 요소 스타일 외 1개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 크기·여백 */
+.batch-job-grid th,
+.batch-job-grid td,
+.batch-history-grid th,
+.batch-history-grid td {
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+  height: 44px;
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 크기·글자 */
+.batch-job-grid th:nth-child(1),
+.batch-job-grid td:nth-child(1) { width: 52px; text-align: center; }
+.batch-job-grid th:nth-child(2),
+.batch-job-grid td:nth-child(2) { width: 92px; }
+.batch-job-grid th:nth-child(3),
+.batch-job-grid td:nth-child(3) { width: 220px; }
+.batch-job-grid th:nth-child(4),
+.batch-job-grid td:nth-child(4) { width: 190px; }
+.batch-job-grid th:nth-child(5),
+.batch-job-grid td:nth-child(5) { width: 110px; }
+.batch-job-grid th:nth-child(6),
+.batch-job-grid td:nth-child(6) { width: 88px; }
+.batch-job-grid th:nth-child(7),
+.batch-job-grid td:nth-child(7) { width: 70px; }
+.batch-job-grid th:nth-child(8),
+.batch-job-grid td:nth-child(8) { width: 72px; text-align: center; }
+
+.batch-job-grid tbody tr {
+  cursor: pointer; /* 클릭 가능 표시 */
+}
+
+/* [공통] 입력 항목 (13개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리 */
+.batch-job-grid tbody tr.is-selected {
+  background: var(--color-brand-soft);
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 색·테두리 */
+.batch-job-grid tbody tr.is-stopped {
+  color: var(--color-text-secondary);
+  background: #f2f4f7;
+}
+
+/* [배치 운영] 행 (oam/batch-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자·동작·넘침 */
+.batch-row-radio {
+  width: 32px;
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  cursor: pointer; /* 클릭 가능 표시 */
+  font-size: 1rem;
+}
+
+/* [배치 운영] 요소 스타일 외 3개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 배치 블록·글자 */
+.batch-code,
+.batch-cron-kr,
+.mono,
+.batch-job-grid code {
+  display: block;
+  font-family: Consolas, "D2Coding", monospace;
+  white-space: normal;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.batch-code {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.batch-cron-kr {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리·글자 */
+.batch-inline-action {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  padding: 4px 8px;
+  border: 1px solid #b8c4d4;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+  color: #263d5a;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [배치 운영 외 1개 화면] 요소 스타일 (oam/batch-mgt-screen.js 외 1)
+ * 역할: 색·테두리 */
+.status-badge.is-success {
+  color: #18794e;
+  background: #eaf7f0;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 색·테두리 */
+.status-badge.is-danger {
+  color: var(--color-error);
+  background: #fef0ee;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 색·테두리 */
+.status-badge.is-running {
+  color: #175cd3;
+  background: var(--color-brand-soft);
+}
+
+/* [임직원 찾기 외 3개 화면] 요소 스타일 (cdv/addr-screen.js 외 3)
+ * 역할: 색·테두리 */
+.status-badge.is-muted {
+  color: #667085;
+  background: #f2f4f7;
+}
+
+/* [배치 운영] 입력 항목 (oam/batch-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리 */
+.batch-control-bar {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto; /* 1줄: 선택 작업 요약 + 실행 버튼, 2줄: 기간·결과·유형 조건 */
+  gap: 12px;
+  align-items: center; /* 세로 중앙 정렬 */
+  min-height: 58px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [배치 운영] 요약·통계 카드 (oam/batch-mgt-screen.js)
+ * 역할: 배치 그리드·크기 */
+.batch-selected-summary {
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  display: grid; /* 그리드 배치 */
+  gap: 2px;
+}
+
+.batch-selected-summary strong {
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  text-overflow: ellipsis; /* 말줄임표(...) 처리 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [배치 운영] 입력 항목 (oam/batch-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.batch-control-fields {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+/* [배치 운영] 입력 항목 (oam/batch-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.batch-date-field {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+
+/* [공통] 입력 폼 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 크기·글자 */
+.batch-date-field .form-field-label {
+  height: 16px;
+  width: auto;
+  font-size: 0.75rem;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 여백 */
+.batch-period-divider {
+  padding-top: 16px;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 크기 */
+.batch-history-grid th:nth-child(1),
+.batch-history-grid td:nth-child(1) { width: 76px; }
+.batch-history-grid th:nth-child(2),
+.batch-history-grid td:nth-child(2) { width: 72px; }
+.batch-history-grid th:nth-child(3),
+.batch-history-grid td:nth-child(3) { width: 180px; }
+.batch-history-grid th:nth-child(4),
+.batch-history-grid td:nth-child(4) { width: 112px; }
+.batch-history-grid th:nth-child(5),
+.batch-history-grid td:nth-child(5) { width: 90px; }
+.batch-history-grid th:nth-child(6),
+.batch-history-grid td:nth-child(6) { width: 150px; }
+.batch-history-grid th:nth-child(7),
+.batch-history-grid td:nth-child(7) { width: 82px; }
+.batch-history-grid th:nth-child(8),
+.batch-history-grid td:nth-child(8) { width: 82px; }
+.batch-history-grid th:nth-child(9),
+.batch-history-grid td:nth-child(9) { width: 128px; }
+
+/* [배치 운영] 작업 버튼 영역 (oam/batch-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.batch-row-actions {
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+/* [배치 운영] 화면 전체 레이아웃 컨테이너 (oam/batch-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.batch-pager {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* [배치 운영] 빈 목록 안내 (oam/batch-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리·글자 */
+.batch-empty {
+  min-height: 170px;
+  display: grid; /* 그리드 배치 */
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 크기 */
+.batch-empty.compact {
+  min-height: 80px;
+}
+
+/* [배치 운영] 팝업 외 1개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 배치 그리드·크기 */
+.batch-modal-form,
+.batch-help {
+  display: grid; /* 그리드 배치 */
+  gap: 12px;
+  min-width: min(680px, 72vw);
+}
+
+/* [배치 운영] 팝업 (oam/batch-mgt-screen.js)
+ * 역할: 배치 그리드 */
+.batch-modal-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: 12px;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.batch-wide {
+  grid-column: 1 / -1;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 크기 */
+.batch-textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+/* [배치 운영] 건수 표시 (oam/batch-mgt-screen.js)
+ * 역할: 정렬·간격·색·테두리·글자 */
+.batch-char-count {
+  grid-column: 2;
+  justify-self: end;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+/* [배치 운영] 안내 문구 외 1개 클래스 (oam/batch-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.batch-notice,
+.batch-cron-preview {
+  padding: 10px 12px;
+  border: 1px solid #cbd7e6;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: #f4f7fb;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+/* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.batch-error-log {
+  color: var(--color-error);
+  background: #fef0ee;
+  border-color: #f0c7c2;
+  font-family: monospace;
+}
+
+/* [배치 운영] 안내 문구 (oam/batch-mgt-screen.js)
+ * 역할: 여백·글자 */
+.batch-help ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+/* [공통] 작업 버튼 영역 (19개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 배치 플렉스 */
+.modal-actions {
+  display: flex; /* 플렉스 배치 */
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: 8px;
+}
+
+/* [배치 운영] 버튼·링크 (oam/batch-mgt-screen.js)
+ * 역할: 색·테두리 */
+.danger-button {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: #fff;
+}
+
+@media (width <= 80rem) {
+  /* [배치 운영] 입력 항목 (oam/batch-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .batch-control-bar {
+    grid-template-columns: minmax(220px, 1fr) auto;
+  }
+
+  /* [배치 운영] 작업 버튼 영역 (oam/batch-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .batch-control-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end; /* 오른쪽 정렬 */
+  }
+}
+
+@media (width <= 48rem) {
+  /* [배치 운영] 제목 영역 외 1개 클래스 (oam/batch-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .batch-heading,
+  .batch-summary-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* [배치 운영] 조회 조건 영역 외 3개 클래스 (oam/batch-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .batch-search-row,
+  .batch-search-footer,
+  .batch-control-bar,
+  .batch-modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* [배치 운영] 작업 버튼 영역 (oam/batch-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .batch-control-actions {
+    grid-column: 1;
+  }
+
+  /* [배치 운영] 요소 스타일 (oam/batch-mgt-screen.js)
+   * 역할: 크기 */
+  .batch-job-scroll {
+    max-height: 420px;
+  }
+
+  /* [배치 운영] 팝업 외 1개 클래스 (oam/batch-mgt-screen.js)
+   * 역할: 크기 */
+  .batch-modal-form,
+  .batch-help {
+    min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  }
+
+  /* [배치 운영] 작업 버튼 영역 (oam/batch-mgt-screen.js)
+   * 역할: 크기 */
+  .batch-summary-actions {
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+}
+
+/*
+[코드 리뷰]
+- 기능: 배치 관리(OAM) 화면의 레이아웃·상태 표시 스타일(86개 규칙)을 정의한다.
+- 데이터 흐름: 화면 JS 가 클래스를 붙여 DOM 생성 → 이 파일의 규칙이 배치·모양을 정하고 공통 모양은 components/common.css 가 정한다.
+- 개선점: TODO:[개선안] 화면 전용 규칙 중 다른 화면과 겹치는 것은 components/ 표준으로 흡수하고, 이 파일은 pages/overrides.css 로 축소한다.
+[초보자 핵심 개념]
+1) 클래스 선택자(.name): HTML/JS 가 요소에 붙인 class 이름과 일치하는 요소에만 규칙이 적용된다. 색인 주석이 그 JS 파일을 알려 준다.
+2) 루트 클래스 + 하위 선택자(.x-page .y): 화면 루트 아래에서만 적용되어 다른 화면의 같은 이름 클래스와 충돌하지 않게 한다.
+*/
+
+/* [배치 운영] 조회 조건 영역 - 라디오 묶음 (oam/batch-mgt-screen.js)
+ * 역할: 라디오 항목을 한 줄(32px 높이)로 나열한다. 레이블 80px·간격은 공통 조회폼 표준(.form-field)을 따른다
+ */
+.batch-radio-list {
+  display: flex; /* 가로 나열 */
+  flex-wrap: wrap; /* 칸이 좁으면 다음 줄로 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 4px 8px;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 칸 밖으로 넘치는 현상 방지 */
+}
+
+/* [배치 스케줄 관리] 선택 작업 조건 줄: 요약 아래 전체 폭에서 줄바꿈 허용 (실행 기간·7일/30일·결과·유형) */
+.batch-control-bar .batch-control-fields {
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: 8px 12px;
+}
+
+.batch-control-bar .batch-control-fields .batch-date-field .form-field-label {
+  width: auto; /* 결과·유형 라벨은 글자 폭만 사용 */
+  min-width: 0;
+}
+
+.batch-control-bar .batch-control-fields .form-control {
+  min-width: 7rem;
+}
+
+.batch-history-grid td.batch-params-cell {
+  white-space: normal; /* 공통 표의 줄바꿈 금지 규칙 해제 */
+  overflow-wrap: anywhere; /* 긴 실행 파라미터((원본 #…))가 옆 열을 덮지 않게 */
+  word-break: break-all;
+}

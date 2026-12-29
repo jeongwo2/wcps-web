@@ -1,0 +1,24 @@
+<!-- ==========================================================================
+ * File    : header.html
+ * Desc    : 브랜드·메뉴 접기·공통 도구·세션 상태의 표준 마크업을 제공한다.
+ * 주사용 화면: 공통 헤더
+ * 의존 공통 : include.js에서 정제 후 layout.js가 도구 영역 구성
+ * 주요 기능 : 1) 브랜드 표시  2) 화면 공통 제목 표시  3) 공통 도구 연결
+ * 변경 내역 : 주요 변경 3건
+ * 2026-11-19 - 공통 헤더 컨트롤을 HTML로 통합하고 이벤트·상태는 layout.js에서 연결
+ * 2026-11-18 - 파일 역할·공통 의존 관계·주요 기능의 상단 주석 통일
+ * 2026-11-18 - 공통 HTML 조각과 비동기 조립 구조 적용
+ ========================================================================== -->
+<header class="app-header">
+  <a class="brand" data-layout-slot="brand">WCPS</a>
+  <span class="app-title" data-layout-slot="title">웹 공통 플랫폼</span>
+  <button type="button" class="button button-secondary sidebar-toggle" data-layout-slot="menu-toggle"
+    aria-controls="app-sidebar" aria-expanded="true">메뉴 접기</button>
+  <div class="header-tools" data-layout-slot="tools"></div>
+  <button type="button" class="button button-secondary area-toggle" data-layout-slot="area-toggle"
+    aria-controls="app-sidebar" aria-pressed="false" hidden>관리자용</button>
+  <span class="session-status" data-layout-slot="status" role="status"></span>
+  <a class="button button-secondary" data-layout-slot="login">로그인</a>
+  <!-- 로그아웃은 세션 확인 후 layout.js가 내 정보 메뉴에 배치한다. -->
+  <button type="button" class="button button-secondary" data-layout-slot="logout" hidden>로그아웃</button>
+</header>

@@ -1,0 +1,57 @@
+/* ==========================================================================
+ * File    : partner.css
+ * Desc    : 거래처 관리·조회 화면의 목록과 상세를 배치한다.
+ * 변경 내역 : 2026-12-28 신규 작성
+ ========================================================================== */
+.partner-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+.partner-list__tools,
+.partner-detail__head,
+.partner-detail__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.partner-contacts { overflow-x: auto; }
+.partner-contacts .form-control { min-width: 6rem; width: 100%; }
+
+.partner-split--find { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.partner-back { display: none; }
+.partner-facts { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: baseline; gap: var(--space-sm); }
+.partner-facts dt { font-weight: 700; }
+.partner-facts dd { margin: 0; overflow-wrap: anywhere; }
+.partner-fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); }
+.partner-fact--address > span { flex-basis: 100%; }
+.partner-detail-code { display: block; font-weight: 400; }
+.partner-detail-action { flex-shrink: 0; }
+.partner-split--find .panel-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.partner-changed { font-size: 0.8125rem; font-weight: 700; color: var(--color-brand); }
+.partner-request-reason { grid-column: 1 / -1; }
+.partner-recent { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-block-end: var(--space-sm); }
+.partner-recent[hidden] { display: none; }
+.partner-page .modal:has(.partner-request) { width: min(55rem, calc(100% - 2rem)); }
+.partner-mobile-representative { display: none; }
+
+/* 모바일: 목록은 카드, 상세는 새 화면처럼 바꿔 보여 주고 등록 요청 버튼은 아래에 고정한다. */
+@media (width <= 47.9375rem) {
+  .partner-table thead { display: none; }
+  .partner-table table,
+  .partner-table tbody,
+  .partner-table tr,
+  .partner-table td { display: block; width: 100%; text-align: left; }
+  .partner-table tr { padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border); }
+  .partner-table .text-button { min-height: 2.75rem; }
+  .partner-mobile-representative { display: block; }
+  .partner-page:has(.partner-request-actions) { padding-bottom: 4.5rem; }
+  .partner-page-action { position: fixed; right: var(--space-md); bottom: max(var(--space-md), env(safe-area-inset-bottom)); z-index: 2; }
+  .partner-page:has(#partner-panel-find:not([hidden]) .partner-split--find.is-detail) .partner-request-actions { display: none; }
+  .partner-fact .button,
+  .partner-detail-action .button,
+  .partner-recent .button,
+  .partner-request-button { min-height: 2.75rem; }
+  .partner-split--find > :last-child,
+  .partner-split--find.is-detail > :first-child { display: none; }
+  .partner-split--find.is-detail > :last-child { display: block; }
+  .partner-back { display: inline-flex; min-height: 2.75rem; margin-bottom: var(--space-sm); }
+  .partner-page .modal:has(.partner-request) { width: 100%; max-width: none; margin: auto 0 0; max-height: 100dvh; }
+  .partner-page .modal-actions { position: sticky; bottom: 0; background: var(--color-surface); }
+}
+
+@media (width <= 64rem) {
+  .partner-split { grid-template-columns: minmax(0, 1fr); }
+}

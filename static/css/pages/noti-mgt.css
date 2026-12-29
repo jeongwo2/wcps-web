@@ -1,0 +1,1259 @@
+/* ==========================================================================
+ * File    : pages/noti-mgt.css
+ * Desc    : 공지 관리 화면의 검색·목록·편집 영역 레이아웃
+ * 주사용 화면: 공지 관리(CSM) - pages/csm/noti-mgt.html
+ * 의존 공통 : base/variables.css 토큰, components/common.css(.button·.search-box·.panel 등 공통 컴포넌트). common.css 의 @import 순서로 로드된다
+ * 변경 내역 : 2026-12-24 - 파일 머리 주석·클래스 사용 색인 추가
+ * [주의] 이 화면 전용 클래스만 둔다. 다른 화면에서도 쓰는 규칙은 components/ 로 승격한다(docs/css-standardization.md).
+ * [클래스 색인] 아래 "클래스 사용 색인" 주석에 패밀리별 사용처(공통 JS 컴포넌트·화면 JS·HTML)를 적었다.
+ ========================================================================== */
+/* [클래스 사용 색인] 이 파일 전체
+ * (자동 조사: JS·HTML 에 클래스명이 문자열로 등장하는 파일 기준. 템플릿 조합으로 만드는 동적 클래스는 누락될 수 있다 [확인 필요])
+ * 패밀리(클래스 수)  사용처(컴포넌트=공통 JS, 화면=화면 JS, HTML)  | 루트 클래스의 배치
+ *  .noti-editor-*  (12개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-editor-field → grid
+ *  .noti-read-*  (12개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-read-actions → flex
+ *  .noti-preview-*  (9개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-preview-popup
+ *  .noti-bulk-*  (8개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-bulk-actions → flex
+ *  .noti-mobile-*  (7개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-mobile-list → none
+ *  .noti-pin-*  (6개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-pin-badge → inline-block
+ *  .noti-summary-*  (4개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-summary-title → flex
+ *  .noti-search-*  (3개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-search-box
+ *  .noti-field-*  (3개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-field → grid
+ *  .noti-toolbar-*  (3개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-toolbar
+ *  .noti-status-*  (3개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-status-tabs → flex
+ *  .status-*  (3개)  사용처 미확인 [확인 필요: 동적 조합·미사용 가능]  | .status-reserved
+ *  .noti-attachment-*  (3개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-attachment → inline-flex
+ *  .noti-detail-*  (3개)  [화면] pages/csm/noti-mgt-screen.js  | .noti-detail-list
+ *  … 외 32개 패밀리(클래스가 적은 순)
+ */
+
+/* [공지사항 관리] 화면 전체 레이아웃 컨테이너 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.noti-mgt-page {
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: 130rem;
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  margin: 0 auto; /* 가로 중앙 정렬 */
+  color: var(--color-text);
+}
+
+/* [공지사항 관리] 조회 조건 영역 (csm/noti-mgt-screen.js)
+ * 역할: 여백·색·테두리 */
+.noti-search-box {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [공지사항 관리] 입력 항목 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기 */
+.noti-field,
+.noti-editor-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 글자 */
+.noti-field-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-field-wide {
+  grid-column: span 2;
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기·색·테두리 */
+.noti-field .form-control,
+.noti-search-grid .form-control,
+.noti-editor-field .form-control,
+.noti-toolbar .form-control {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [공지사항 관리] 조회 조건 영역 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드 */
+.noti-dept-search,
+.noti-period {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-period {
+  grid-template-columns: minmax(7rem, 1fr) auto minmax(7rem, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스·글자 */
+.noti-delete-check {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+  grid-column: auto;
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+ * 역할: 여백 */
+.noti-toolbar {
+  margin-top: 8px;
+  padding: 8px 12px;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 외 4개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.noti-toolbar-top,
+.noti-selection-row,
+.noti-panel-heading,
+.noti-summary-title,
+.noti-footer {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·크기 */
+.noti-toolbar-top {
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 40px;
+}
+
+/* [공지사항 관리] 건수 표시 (csm/noti-mgt-screen.js)
+ * 역할: 글자 */
+.noti-total {
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스·크기 */
+.noti-status-tabs {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 4px;
+  flex: 1;
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.noti-status-tab {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border: 0;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer; /* 클릭 가능 표시 */
+}
+
+/* [공통] 요소 스타일 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 amm/role-mgt-screen.js 외)
+ * 역할: 색·테두리·글자 */
+.noti-status-tab.is-active {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-weight: 700;
+  border: 1px solid var(--color-brand);
+}
+
+/* [공지사항 관리] 작업 버튼 영역 외 5개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.noti-toolbar-actions,
+.noti-selection-actions,
+.noti-bulk-actions,
+.noti-summary-actions,
+.noti-read-actions,
+.noti-editor-actions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+ * 역할: 여백 */
+.noti-toolbar-actions {
+  margin-left: auto;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-toolbar-actions,
+.noti-bulk-actions {
+  flex-wrap: wrap;
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·크기·여백·색·테두리 */
+.noti-selection-row {
+  flex-wrap: wrap;
+  min-height: 40px;
+  gap: 8px;
+  border-top: 1px solid var(--color-border-light);
+  margin-top: 4px;
+  padding-top: 8px;
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 크기·글자 */
+.noti-selected-count {
+  min-width: 72px;
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+ * 역할: 여백·색·테두리 */
+.noti-selection-actions {
+  padding-right: 8px;
+  border-right: 1px solid var(--color-border);
+}
+
+/* [공지사항 관리] 레이블 (csm/noti-mgt-screen.js)
+ * 역할: 여백·글자 */
+.noti-sort-label {
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 제목 영역 (csm/noti-mgt-screen.js)
+ * 역할: 여백 */
+.noti-grid-title {
+  margin: 8px 0 6px;
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.noti-table-scroll {
+  max-height: 28rem;
+  overflow: auto; /* 넘치면 스크롤 */
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.noti-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 68rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.noti-table th,
+.noti-table td {
+  height: 36px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.noti-table th {
+  position: sticky; /* 스크롤 시 고정 */
+  top: 0;
+  z-index: 4;
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.noti-table th:nth-child(1) { width: 40px; }
+.noti-table th:nth-child(2) { width: 48px; }
+.noti-table th:nth-child(3) { width: 70px; }
+.noti-table th:nth-child(4) { width: 70px; }
+.noti-table th:nth-child(5) { width: 290px; text-align: left; }
+.noti-table th:nth-child(6) { width: 120px; }
+.noti-table th:nth-child(7) { width: 130px; }
+.noti-table th:nth-child(8) { width: 75px; }
+.noti-table th:nth-child(9) { width: 75px; }
+.noti-table th:nth-child(10) { width: 75px; }
+.noti-table th:nth-child(11) { width: 90px; }
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리 */
+.noti-table tbody tr.is-pinned {
+  background: #fffaf0;
+}
+
+/* [공통] 입력 항목 (13개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리 */
+.noti-table tbody tr.is-selected {
+  background: var(--color-selected);
+  box-shadow: inset 3px 0 var(--color-brand);
+}
+
+/* [공지사항 관리] 제목 영역 (csm/noti-mgt-screen.js)
+ * 역할: 글자·동작·넘침 */
+.noti-title-cell {
+  text-align: left !important;
+  font-weight: 700;
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  text-overflow: ellipsis; /* 말줄임표(...) 처리 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+ * 역할: 배치 인라인 블록·크기·여백·색·테두리·글자 */
+.noti-status-badge {
+  display: inline-block;
+  min-width: 48px;
+  padding: 3px 6px;
+  border-radius: 999px; /* 모서리 둥글게 */
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리 */
+.status-reserved { color: #1769aa; background: #eaf3fb; }
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리 */
+.status-draft { color: #5d6470; background: #eff0f2; }
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리 */
+.status-ended { color: #777b83; background: #f2f2f2; }
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 인라인 플렉스 */
+.noti-attachment {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-security-warning {
+  color: var(--color-error);
+  font-weight: 800;
+}
+
+/* [공지사항 관리] 페이지 이동 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기 */
+.noti-pagination-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 180px 1fr 180px;
+  align-items: center; /* 세로 중앙 정렬 */
+  min-height: 48px;
+}
+
+/* [공지사항 관리] 화면 전체 레이아웃 컨테이너 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스·글자 */
+.noti-page-size {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 */
+.noti-page-size .form-control {
+  width: 100px;
+}
+
+/* [공지사항 관리] 화면 전체 레이아웃 컨테이너 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.noti-pager {
+  display: flex; /* 플렉스 배치 */
+  justify-content: center;
+  gap: 4px;
+}
+
+/* [공지사항 관리] 화면 전체 레이아웃 컨테이너 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리 */
+.noti-pager .page-button {
+  min-width: 32px;
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border: 1px solid transparent;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: transparent;
+}
+
+/* [공통] 요소 스타일 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 amm/role-mgt-screen.js 외)
+ * 역할: 색·테두리·글자 */
+.noti-pager .page-button.is-active {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 화면 전체 레이아웃 컨테이너 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-page-count {
+  justify-self: end;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·여백 */
+.noti-summary-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* [공지사항 관리] 요약·통계 카드 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.noti-summary-panel,
+.noti-read-panel {
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  padding: 12px;
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [공지사항 관리] 제목 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·크기·색·테두리 */
+.noti-panel-heading {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: 8px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.noti-panel-heading h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* [공지사항 관리] 제목 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·크기 */
+.noti-summary-title {
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* [공지사항 관리] 상태 표시 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 인라인 블록·여백·색·테두리·글자 */
+.noti-category-badge,
+.noti-pin-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 999px; /* 모서리 둥글게 */
+  background: #edf3fa;
+  color: #315b85;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 상태 표시 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리 */
+.noti-pin-badge {
+  background: #fff1c7;
+  color: #825500;
+}
+
+/* [공지사항 관리] 상세 영역 (csm/noti-mgt-screen.js)
+ * 역할: 여백 */
+.noti-detail-list {
+  margin: 0;
+}
+
+/* [공지사항 관리] 상세 영역 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리·글자 */
+.noti-detail-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 96px minmax(0, 1fr);
+  min-height: 30px;
+  align-items: start;
+  border-top: 1px solid var(--color-border-light);
+  padding: 5px 0;
+  font-size: 0.8125rem;
+}
+
+.noti-detail-row dt {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 상세 영역 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스·여백 */
+.noti-detail-value {
+  display: flex; /* 플렉스 배치 */
+  flex-direction: column;
+  margin: 0;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-file.is-warning {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리·동작·넘침 */
+.noti-progress {
+  height: 10px;
+  margin: 12px 0;
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  border-radius: 999px; /* 모서리 둥글게 */
+  background: #e8eaed;
+}
+
+.noti-progress span {
+  display: block;
+  width: 81%;
+  height: 100%;
+  background: var(--color-brand);
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.noti-read-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.noti-read-table th,
+.noti-read-table td {
+  height: 34px;
+  border: 1px solid var(--color-border);
+  padding: 4px 8px;
+  text-align: right;
+}
+
+.noti-read-table th:first-child,
+.noti-read-table td:first-child {
+  text-align: left;
+}
+
+/* [공지사항 관리] 요소 스타일 외 2개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-read-note,
+.noti-read-disabled,
+.noti-empty-summary {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리 */
+.noti-read-disabled {
+  min-height: 100px;
+  display: grid; /* 그리드 배치 */
+  place-items: center;
+  border: 1px dashed var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface-muted);
+  margin-top: 12px;
+}
+
+/* [공지사항 관리] 하단 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·크기·색·테두리·글자 */
+.noti-footer {
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 40px;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 배치 그리드·크기 */
+.noti-editor {
+  display: grid; /* 그리드 배치 */
+  gap: 12px;
+  min-width: 420px;
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-editor-field {
+  grid-template-columns: 110px 1fr;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백 */
+.noti-editor-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-top: 8px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-reminder-target {
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+@media (max-width: 64rem) {
+  /* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-field-wide { grid-column: span 2; }
+
+  /* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* [공지사항 관리] 팝업 외 5개 클래스 (csm/noti-mgt-screen.js)
+   * 역할: 크기 */
+  .noti-editor-popup,
+  .noti-preview-popup,
+  .noti-read-popup,
+  .noti-history-popup,
+  .noti-pin-popup,
+  .noti-bulk-popup {
+    width: calc(100vw - 48px);
+  }
+
+
+  /* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 크기 */
+  .noti-editor {
+    min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  }
+
+}
+
+/* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기·색·테두리·글자 */
+.noti-loading-state {
+  min-height: 8rem;
+  display: grid; /* 그리드 배치 */
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: rgba(255, 255, 255, 0.82);
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.noti-loading-bar {
+  width: 180px;
+  height: 8px;
+  border-radius: 999px; /* 모서리 둥글게 */
+  background: linear-gradient(90deg, var(--color-brand) 35%, #dfe7f1 35%);
+  background-size: 200% 100%;
+  animation: noti-loading 1s linear infinite;
+}
+
+@keyframes noti-loading {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* [공지사항 관리] 팝업 외 5개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 크기 */
+.noti-editor-popup,
+.noti-preview-popup,
+.noti-read-popup,
+.noti-history-popup,
+.noti-pin-popup,
+.noti-bulk-popup {
+  min-width: 900px;
+  max-width: calc(100vw - 80px);
+}
+
+/* [공지사항 관리] 영역 패널 (csm/noti-mgt-screen.js)
+ * 역할: 여백·색·테두리 */
+.noti-editor-section {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.noti-editor-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드 */
+.noti-editor-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3열 그리드 */
+  gap: 8px 12px;
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-editor-field-wide {
+  grid-column: span 2;
+}
+
+/* [공지사항 관리] 입력 항목 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 크기 */
+.noti-editor-field,
+.noti-editor-check {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스·글자 */
+.noti-editor-check {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-editor-period-field {
+  grid-template-columns: 80px minmax(0, 1fr);
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드 */
+.noti-inline-period {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 1fr 90px;
+  gap: 6px;
+}
+
+/* [공지사항 관리] 요소 스타일 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스·여백 */
+.noti-audience-options,
+.noti-target-depts {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.noti-target-depts {
+  flex-wrap: wrap;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 인라인 블록·여백·색·테두리 */
+.noti-tag {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px; /* 모서리 둥글게 */
+  background: #edf3fa;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 외 2개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리·글자 */
+.noti-rich-toolbar,
+.noti-attachment-hint,
+.noti-upload-drop {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 본문 영역 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.noti-rich-body {
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-height: 150px;
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 6px 6px; /* 모서리 둥글게 */
+  resize: vertical;
+  padding: 8px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.noti-editor-byte {
+  margin-top: 4px;
+  text-align: right;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+/* [공지사항 관리] 행 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기·색·테두리·글자 */
+.noti-attachment-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(220px, 1fr) 150px repeat(3, auto);
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  min-height: 38px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 하단 영역 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.noti-editor-footer {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: 12px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-editor-meta {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+/* [공지사항 관리] 작업 버튼 영역 외 8개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.noti-preview-toolbar,
+.noti-preview-meta,
+.noti-preview-badges,
+.noti-preview-files,
+.noti-read-summary,
+.noti-read-filter-row,
+.noti-read-excel-row,
+.noti-history-footer,
+.noti-pin-head {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백·색·테두리·글자 */
+.noti-preview-toolbar {
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin-bottom: 12px;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.noti-preview-view {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 */
+.noti-preview-view .form-control {
+  width: 100px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.noti-preview-article {
+  max-width: 780px;
+  margin: 0 auto; /* 가로 중앙 정렬 */
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  padding: 20px;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 크기 */
+.noti-preview-article.is-mobile {
+  width: 360px;
+  max-width: 360px;
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+}
+
+/* [공지사항 관리] 상태 표시 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·색·테두리·글자 */
+.noti-preview-badges {
+  gap: 6px;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 여백 */
+.noti-preview-article h2 {
+  margin: 8px 0;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백·색·테두리·글자 */
+.noti-preview-meta {
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+.noti-preview-meta div {
+  margin: 0;
+}
+
+.noti-preview-meta dt {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.noti-preview-meta dd {
+  margin: 2px 0 0;
+}
+
+/* [공지사항 관리] 본문 영역 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·글자 */
+.noti-preview-body {
+  min-height: 220px;
+  padding: 16px 0;
+  white-space: pre-line;
+  line-height: 1.8;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.noti-preview-files {
+  border-top: 1px solid var(--color-border-light);
+  padding-top: 10px;
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.noti-preview-warning {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid #e4ba72;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: #fff8e8;
+  color: #7a5200;
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백 */
+.noti-read-summary {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+/* [공지사항 관리] 조회 조건 영역 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·여백 */
+.noti-read-filter-row,
+.noti-read-filters {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 1fr 1fr 1fr auto;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* [공지사항 관리] 팝업 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.noti-read-popup-scroll {
+  max-height: 300px;
+  overflow: auto; /* 넘치면 스크롤 */
+  border: 1px solid var(--color-border);
+}
+
+/* [공지사항 관리] 탭 외 1개 클래스 (csm/noti-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.noti-read-popup-table,
+.noti-history-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.noti-read-popup-table th,
+.noti-read-popup-table td,
+.noti-history-table th,
+.noti-history-table td {
+  height: 34px;
+  border: 1px solid var(--color-border);
+  padding: 4px 8px;
+  text-align: center;
+}
+
+/* [공지사항 관리] 행 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백 */
+.noti-read-excel-row {
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 정렬·간격 */
+.noti-read-excel-row .form-control {
+  flex: 1;
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리 */
+.noti-history-table th {
+  background: var(--color-surface-muted);
+}
+
+/* [공지사항 관리] 하단 영역 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백·색·테두리 */
+.noti-history-footer {
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 정렬·간격·여백·글자 */
+.noti-pin-head {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 목록 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리 */
+.noti-pin-list {
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [공지사항 관리] 행 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리·글자 */
+.noti-pin-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 50px minmax(260px, 1fr) 70px 150px repeat(3, auto);
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 제목 영역 (csm/noti-mgt-screen.js)
+ * 역할: 글자 */
+.noti-pin-title {
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+ * 역할: 글자 */
+.noti-bulk-summary {
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 목록 (csm/noti-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리·동작·넘침 */
+.noti-bulk-list {
+  max-height: 260px;
+  overflow: auto; /* 넘치면 스크롤 */
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  margin-bottom: 10px;
+}
+
+/* [공지사항 관리] 행 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리·글자 */
+.noti-bulk-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 90px 1fr 180px;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리 외 1개 화면] 요소 스타일 (csm/brd-mgt-screen.js 외 1)
+ * 역할: 색·테두리 */
+.noti-bulk-row.is-excluded {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 글자 */
+.noti-bulk-category {
+  font-weight: 700;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 배치 그리드·글자 */
+.noti-bulk-reason {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 80px 1fr;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+/* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.noti-bulk-warning {
+  color: var(--color-error);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+
+/* [공지사항 관리] 목록 (csm/noti-mgt-screen.js)
+ * 역할: 배치 숨김 */
+.noti-mobile-list {
+  display: none; /* 숨김 */
+}
+
+/* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+ * 역할: 배치 숨김 */
+.noti-mobile-tabs {
+  display: none; /* 숨김 */
+}
+
+@media (max-width: 44rem) {
+  /* [공지사항 관리] 화면 전체 레이아웃 컨테이너 (csm/noti-mgt-screen.js)
+   * 역할: 크기 */
+  .noti-mgt-page {
+    min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+
+  /* [공지사항 관리] 조회 조건 영역 외 5개 클래스 (csm/noti-mgt-screen.js)
+   * 역할: 배치 숨김 */
+  .noti-search-box,
+  .noti-toolbar,
+  .noti-grid-title,
+  .noti-summary-grid,
+  .noti-footer,
+  .noti-pagination-row {
+    display: none; /* 숨김 */
+  }
+
+  /* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+   * 역할: 배치 숨김 */
+  .noti-table-scroll {
+    display: none; /* 숨김 */
+  }
+
+  /* [공지사항 관리] 목록 (csm/noti-mgt-screen.js)
+   * 역할: 배치 그리드 */
+  .noti-mobile-list {
+    display: grid; /* 그리드 배치 */
+    gap: 8px;
+  }
+
+  /* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+   * 역할: 배치 플렉스·여백·동작·넘침 */
+  .noti-mobile-tabs {
+    display: flex; /* 플렉스 배치 */
+    gap: 4px;
+    overflow-x: auto; /* 넘치면 스크롤 */
+    margin: 6px 0;
+  }
+
+  /* [공지사항 관리] 탭 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-mobile-tabs .noti-status-tab {
+    flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  }
+
+  /* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+   * 역할: 배치 그리드 */
+  .noti-summary-grid.is-mobile-open {
+    display: grid; /* 그리드 배치 */
+  }
+
+  /* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+   * 역할: 배치 그리드·여백·색·테두리 */
+  .noti-mobile-card {
+    display: grid; /* 그리드 배치 */
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px; /* 모서리 둥글게 */
+  }
+
+  /* [공지사항 관리] 요약·통계 카드 (csm/noti-mgt-screen.js)
+   * 역할: 배치 그리드 */
+  .noti-mobile-card-head {
+    display: grid; /* 그리드 배치 */
+    grid-template-columns: 70px 1fr;
+    align-items: center; /* 세로 중앙 정렬 */
+    gap: 8px;
+  }
+
+  /* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+   * 역할: 색·테두리·글자 */
+  .noti-mobile-pin {
+    color: #825500;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* [공지사항 관리] 요소 스타일 외 1개 클래스 (csm/noti-mgt-screen.js)
+   * 역할: 색·테두리·글자 */
+  .noti-mobile-meta,
+  .noti-mobile-card-actions {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  /* [공지사항 관리] 작업 버튼 영역 (csm/noti-mgt-screen.js)
+   * 역할: 배치 플렉스 */
+  .noti-mobile-card-actions {
+    display: flex; /* 플렉스 배치 */
+    align-items: center; /* 세로 중앙 정렬 */
+    justify-content: space-between; /* 양 끝 정렬 */
+  }
+
+  /* [공지사항 관리] 팝업 외 5개 클래스 (csm/noti-mgt-screen.js)
+   * 역할: 크기 */
+  .noti-editor-popup,
+  .noti-preview-popup,
+  .noti-read-popup,
+  .noti-history-popup,
+  .noti-pin-popup,
+  .noti-bulk-popup {
+    min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+    width: calc(100vw - 24px);
+  }
+
+  /* [공지사항 관리] 요소 스타일 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [공지사항 관리] 입력 항목 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-editor-field-wide {
+    grid-column: auto;
+  }
+
+  /* [공지사항 관리] 행 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-attachment-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* [공지사항 관리] 하단 영역 외 1개 클래스 (csm/noti-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .noti-editor-footer,
+  .noti-audience-options {
+    flex-wrap: wrap;
+  }
+}
+
+/*
+[코드 리뷰]
+- 기능: 공지 관리(CSM) 화면의 레이아웃·상태 표시 스타일(160개 규칙)을 정의한다.
+- 데이터 흐름: 화면 JS 가 클래스를 붙여 DOM 생성 → 이 파일의 규칙이 배치·모양을 정하고 공통 모양은 components/common.css 가 정한다.
+- 개선점: TODO:[개선안] 화면 전용 규칙 중 다른 화면과 겹치는 것은 components/ 표준으로 흡수하고, 이 파일은 pages/overrides.css 로 축소한다.
+[초보자 핵심 개념]
+1) 클래스 선택자(.name): HTML/JS 가 요소에 붙인 class 이름과 일치하는 요소에만 규칙이 적용된다. 색인 주석이 그 JS 파일을 알려 준다.
+2) 루트 클래스 + 하위 선택자(.x-page .y): 화면 루트 아래에서만 적용되어 다른 화면의 같은 이름 클래스와 충돌하지 않게 한다.
+*/

@@ -1,0 +1,686 @@
+[
+  {
+    "code": "LOGIN",
+    "title": "로그인",
+    "legacy": [
+      "/login"
+    ],
+    "html": "/pages/lgi/login.html"
+  },
+  {
+    "code": "HOME",
+    "title": "홈",
+    "legacy": [
+      "/"
+    ],
+    "html": "/"
+  },
+  {
+    "code": "DASHBOARD",
+    "title": "대시보드",
+    "legacy": [
+      "/dashboard"
+    ],
+    "html": "/pages/das/dashboard.html"
+  },
+  {
+    "code": "UAM_USER_MGT",
+    "title": "사용자 관리",
+    "legacy": [
+      "/admin/uam/user-mgt",
+      "/admin/user",
+      "/admin/uom/user-mgt",
+      "/admin/uom-user-mgt",
+      "/admin/uam-user-mgt"
+    ],
+    "html": "/pages/uom/user-mgt.html"
+  },
+  {
+    "code": "UAM_USER_GRP",
+    "title": "사용자 그룹 관리",
+    "legacy": [
+      "/admin/uam/user-grp",
+      "/uom/user-group",
+      "/admin/uom/usr-grp",
+      "/admin/uom-usr-grp",
+      "/admin/uam-user-grp"
+    ],
+    "html": "/pages/uom/user-grp.html"
+  },
+  {
+    "code": "UAM_USER_HIST",
+    "title": "사용자 변경 이력",
+    "legacy": [
+      "/admin/uam/user-hist",
+      "/uom/user-history",
+      "/admin/uom/user-hist",
+      "/admin/uom-user-hist",
+      "/admin/uam-user-hist"
+    ],
+    "html": "/pages/uom/user-hist.html"
+  },
+  {
+    "code": "UOM_EMP_MGT",
+    "title": "사원 관리",
+    "legacy": [
+      "/admin/uom/emp-mgt",
+      "/admin/uom-emp-mgt"
+    ],
+    "html": "/pages/uom/emp-mgt.html"
+  },
+  {
+    "code": "UOM_DEPT_MGT",
+    "title": "부서 관리",
+    "legacy": [
+      "/admin/uom/org-tree",
+      "/admin/dept",
+      "/admin/uom-org-tree",
+      "/admin/uom-dept-mgt"
+    ],
+    "html": "/pages/uom/org-tree.html"
+  },
+  {
+    "code": "UOM_POS_MGT",
+    "title": "직급직무 기준",
+    "legacy": [
+      "/admin/uom/pos-mgt",
+      "/uom/position",
+      "/admin/uom-pos-mgt"
+    ],
+    "html": "/pages/uom/pos-mgt.html"
+  },
+  {
+    "code": "UOM_APPT_MGT",
+    "title": "인사발령 관리",
+    "legacy": [
+      "/admin/uom/map-trf",
+      "/uom/assignment-history",
+      "/admin/uom-map-trf",
+      "/admin/uom-appt-mgt"
+    ],
+    "html": "/pages/uom/map-trf.html"
+  },
+  {
+    "code": "UOM_HIST",
+    "title": "인사변경 이력",
+    "legacy": [
+      "/admin/uom/org-hist",
+      "/uom/organization-history",
+      "/admin/uom-org-hist",
+      "/admin/uom-hist"
+    ],
+    "html": "/pages/uom/org-hist.html"
+  },
+  {
+    "code": "AMM_ROLE_MGT",
+    "title": "권한역할 관리",
+    "legacy": [
+      "/admin/amm/role-mgt",
+      "/amm/role",
+      "/admin/amm-role-mgt"
+    ],
+    "html": "/pages/amm/role-mgt.html"
+  },
+  {
+    "code": "AMM_MAP_USR",
+    "title": "권한별 사용자 관리",
+    "legacy": [
+      "/admin/amm/map-usr",
+      "/admin/user-author",
+      "/admin/amm-map-usr"
+    ],
+    "html": "/pages/amm/map-usr.html"
+  },
+  {
+    "code": "AMM_MENU_TREE",
+    "title": "메뉴 관리",
+    "legacy": [
+      "/admin/amm/menu-tree",
+      "/admin/menu",
+      "/admin/amm-menu-tree"
+    ],
+    "html": "/pages/amm/menu-tree.html"
+  },
+  {
+    "code": "AMM_PROG_MGT",
+    "title": "프로그램 관리",
+    "legacy": [
+      "/admin/amm/prog-mgt",
+      "/admin/program",
+      "/admin/amm-prog-mgt"
+    ],
+    "html": "/pages/amm/prog-mgt.html"
+  },
+  {
+    "code": "CIM_SYS_MGT",
+    "title": "시스템 관리",
+    "legacy": [
+      "/admin/cim/sys-application",
+      "/admin/sys",
+      "/admin/sys-application",
+      "/admin/cim-sys-mgt"
+    ],
+    "html": "/pages/cim/sys-application.html"
+  },
+  {
+    "code": "CIM_SEC_POL",
+    "title": "로그인보안 정책",
+    "legacy": [
+      "/admin/cim/sec-pol",
+      "/admin/security",
+      "/admin/cim-sec-pol"
+    ],
+    "html": "/pages/cim/sec-pol.html"
+  },
+  {
+    "code": "CIM_CODE_MGT",
+    "title": "공통코드 관리",
+    "legacy": [
+      "/admin/cim/code-mgt",
+      "/admin/common-code",
+      "/admin/cim-code-mgt"
+    ],
+    "html": "/pages/cim/code-mgt.html"
+  },
+  {
+    "code": "CIM_MSG_MGT",
+    "title": "메시지 관리",
+    "legacy": [
+      "/admin/cim/msg-mgt",
+      "/admin/common-msg",
+      "/admin/cim-msg-mgt"
+    ],
+    "html": "/pages/cim/msg-mgt.html"
+  },
+  {
+    "code": "CIM_CAL_MGT",
+    "title": "공휴일 관리",
+    "legacy": [
+      "/admin/cim/cal-mgt",
+      "/cim/calendar",
+      "/admin/cim-cal-mgt"
+    ],
+    "html": "/pages/cim/cal-mgt.html"
+  },
+  {
+    "code": "CIM_HIST_MGT",
+    "title": "기준정보 변경 이력",
+    "legacy": [
+      "/admin/cim/hist-mgt",
+      "/admin/data-history",
+      "/admin/cim-hist-mgt"
+    ],
+    "html": "/pages/cim/hist-mgt.html"
+  },
+  {
+    "code": "CSM_NOTI_MGT",
+    "title": "공지사항 관리",
+    "legacy": [
+      "/admin/csm/noti-mgt",
+      "/csm/notice",
+      "/admin/csm-noti-mgt"
+    ],
+    "html": "/pages/csm/noti-mgt.html"
+  },
+  {
+    "code": "CSM_BRD_MGT",
+    "title": "게시판 관리",
+    "legacy": [
+      "/admin/csm/brd-mgt",
+      "/csm/board",
+      "/admin/csm-brd-mgt"
+    ],
+    "html": "/pages/csm/brd-mgt.html"
+  },
+  {
+    "code": "CSM_FILE_MGT",
+    "title": "통합 파일 관리",
+    "legacy": [
+      "/admin/csm/file-mgt",
+      "/admin/file",
+      "/admin/csm-file-mgt"
+    ],
+    "html": "/pages/csm/file-mgt.html"
+  },
+  {
+    "code": "CSM_MSG_TPL",
+    "title": "알림 템플릿 관리",
+    "legacy": [
+      "/admin/csm/msg-tpl",
+      "/csm/message-template",
+      "/admin/csm-msg-tpl"
+    ],
+    "html": "/pages/csm/msg-tpl.html"
+  },
+  {
+    "code": "CSM_MSG_HIST",
+    "title": "알림 발송 이력",
+    "legacy": [
+      "/admin/csm/msg-hist",
+      "/admin/notice",
+      "/admin/csm-msg-hist"
+    ],
+    "html": "/pages/csm/msg-hist.html"
+  },
+  {
+    "code": "CSM_APPR_CFG",
+    "title": "결재 기준 관리",
+    "legacy": [
+      "/admin/csm/appr-cfg",
+      "/admin/csm-appr-cfg"
+    ],
+    "html": "/pages/csm/appr-cfg.html"
+  },
+  {
+    "code": "APR_CFG",
+    "title": "결재 기준 관리",
+    "legacy": [
+      "/admin/apr/config",
+      "/admin/apr-cfg"
+    ],
+    "html": "/pages/apr/config.html"
+  },
+  {
+    "code": "OAM_LOG_LGN",
+    "title": "사용자 접속 이력",
+    "legacy": [
+      "/admin/oam/log-lgn",
+      "/admin/login-history",
+      "/admin/oam-log-lgn"
+    ],
+    "html": "/pages/oam/log-lgn.html"
+  },
+  {
+    "code": "OAM_LOG_PII",
+    "title": "개인정보 접근 이력",
+    "legacy": [
+      "/admin/oam/log-pii",
+      "/admin/pii-history",
+      "/admin/oam-log-pii"
+    ],
+    "html": "/pages/oam/log-pii.html"
+  },
+  {
+    "code": "OAM_LOG_AUDIT",
+    "title": "데이터 변경 감사",
+    "legacy": [
+      "/admin/oam/log-audit",
+      "/admin/amm/hist-chg",
+      "/amm/authority-history",
+      "/admin/amm-hist-chg",
+      "/admin/oam-log-audit"
+    ],
+    "html": "/pages/amm/log-audit.html"
+  },
+  {
+    "code": "OAM_LOG_DENY",
+    "title": "접근 차단 이력",
+    "legacy": [
+      "/admin/oam/log-deny",
+      "/admin/amm/hist-acc",
+      "/amm/access-control-history",
+      "/admin/amm-hist-acc",
+      "/admin/oam-log-deny"
+    ],
+    "html": "/pages/amm/log-deny.html"
+  },
+  {
+    "code": "OAM_LOG_IF",
+    "title": "연계(I/F) 이력 관리",
+    "legacy": [
+      "/admin/oam/log-if",
+      "/admin/oam-log-if"
+    ],
+    "html": "/pages/oam/log-if.html"
+  },
+  {
+    "code": "OAM_ERR_LOG",
+    "title": "시스템 모니터링",
+    "legacy": [
+      "/admin/oam/err-log",
+      "/admin/error-log",
+      "/admin/oam-err-log"
+    ],
+    "html": "/pages/oam/err-log.html"
+  },
+  {
+    "code": "OAM_BATCH_MGT",
+    "title": "배치스케줄 관리",
+    "legacy": [
+      "/admin/oam/batch-mgt",
+      "/admin/batch",
+      "/admin/oam-batch-mgt"
+    ],
+    "html": "/pages/oam/batch-mgt.html"
+  },
+  {
+    "code": "MYW_DASH_MAIN",
+    "title": "업무 대시보드",
+    "legacy": [
+      "/user/myw/dash-main",
+      "/myw/dashboard",
+      "/admin/myw-dash-main"
+    ],
+    "html": "/pages/myw/dash-main.html"
+  },
+  {
+    "code": "MYW_TODO_CAL",
+    "title": "일정 할 일",
+    "legacy": [
+      "/user/myw/todo-cal",
+      "/myw/todo",
+      "/admin/myw-todo-cal"
+    ],
+    "html": "/pages/myw/todo-cal.html"
+  },
+  {
+    "code": "APR_REQ_SUB",
+    "title": "결재 작성",
+    "legacy": [
+      "/user/apr/req-sub",
+      "/apr/request",
+      "/admin/apr-req-sub"
+    ],
+    "html": "/pages/apr/req-sub.html"
+  },
+  {
+    "code": "APR_BOX_WAIT",
+    "title": "결재 대기함",
+    "legacy": [
+      "/user/apr/box-wait",
+      "/apr/pending",
+      "/admin/apr-box-wait"
+    ],
+    "html": "/pages/apr/box-wait.html"
+  },
+  {
+    "code": "APR_BOX_DONE",
+    "title": "결재 현황",
+    "legacy": [
+      "/user/apr/box-done",
+      "/apr/completed",
+      "/admin/apr-box-done"
+    ],
+    "html": "/pages/apr/box-done.html"
+  },
+  {
+    "code": "APR_LINE_MGT",
+    "title": "결재선 대결 관리",
+    "legacy": [
+      "/user/apr/line-mgt",
+      "/admin/apr-line-mgt"
+    ],
+    "html": "/pages/apr/line-mgt.html"
+  },
+  {
+    "code": "CMN_NOTI_VIEW",
+    "title": "공지사항",
+    "legacy": [
+      "/user/cmn/noti-view",
+      "/cmn/notice",
+      "/admin/cmn-noti-view"
+    ],
+    "html": "/pages/cmn/noti-view.html"
+  },
+  {
+    "code": "CMN_BRD_POST",
+    "title": "업무 게시판",
+    "legacy": [
+      "/user/cmn/brd-post",
+      "/cmn/board",
+      "/admin/cmn-brd-post"
+    ],
+    "html": "/pages/cmn/brd-post.html"
+  },
+  {
+    "code": "CMN_HELP",
+    "title": "문의 요청",
+    "legacy": [
+      "/user/cmn/help",
+      "/admin/cmn-help"
+    ],
+    "html": "/pages/cmn/help.html"
+  },
+  {
+    "code": "DOC_FILE_LIB",
+    "title": "전사 자료실·표준서식",
+    "legacy": [
+      "/user/doc/file-lib",
+      "/doc/library",
+      "/admin/doc-file-lib"
+    ],
+    "html": "/pages/doc/file-lib.html"
+  },
+  {
+    "code": "DOC_SHR_MGT",
+    "title": "내 문서 공유 문서",
+    "legacy": [
+      "/user/doc/shr-mgt",
+      "/doc/shared",
+      "/admin/doc-shr-mgt"
+    ],
+    "html": "/pages/doc/shr-mgt.html"
+  },
+  {
+    "code": "CDV_ORG_DIR",
+    "title": "조직도 임직원 찾기",
+    "legacy": [
+      "/user/cdv/org-dir",
+      "/cdv/directory",
+      "/admin/cdv-org-dir"
+    ],
+    "html": "/pages/cdv/org-dir.html"
+  },
+  {
+    "code": "MYW_PROF_MGT",
+    "title": "내 정보 변경",
+    "legacy": [
+      "/user/myw/prof-mgt",
+      "/myw/profile",
+      "/admin/myw-prof-mgt"
+    ],
+    "html": "/pages/myw/prof-mgt.html"
+  },
+  {
+    "code": "MYW_PROF_AUTH",
+    "title": "내 권한 접속 이력",
+    "legacy": [
+      "/user/myw/prof-auth",
+      "/myw/authority",
+      "/admin/myw-prof-auth"
+    ],
+    "html": "/pages/myw/prof-auth.html"
+  },
+  {
+    "code": "CMN_MSG_BOX",
+    "title": "알림함 수신 설정",
+    "legacy": [
+      "/user/cmn/msg-box",
+      "/cmn/inbox",
+      "/admin/cmn-msg-box"
+    ],
+    "html": "/pages/cmn/msg-box.html"
+  },
+  {
+    "code": "UOM_EMP_POP",
+    "title": "사원 등록",
+    "legacy": [
+      "/admin/uom/emp-mgt/register",
+      "/admin/uom-emp-pop"
+    ],
+    "html": "/pages/emp/register.html"
+  },
+  {
+    "code": "UOM_EMP_EDIT",
+    "title": "사원 수정",
+    "legacy": [
+      "/admin/uom/emp-mgt/edit",
+      "/admin/uom-emp-edit"
+    ],
+    "html": "/pages/emp/edit.html"
+  },
+  {
+    "code": "UAM_USER_POP",
+    "title": "사용자 등록",
+    "legacy": [
+      "/admin/uam/user-mgt/register",
+      "/admin/user/register",
+      "/admin/uom/user-mgt/register",
+      "/admin/uam-user-pop"
+    ],
+    "html": "/pages/uom/register.html"
+  },
+  {
+    "code": "UAM_USER_EDIT",
+    "title": "사용자 수정",
+    "legacy": [
+      "/admin/uam/user-mgt/edit",
+      "/admin/user/edit",
+      "/admin/uom/user-mgt/edit",
+      "/admin/uam-user-edit"
+    ],
+    "html": "/pages/uom/edit.html"
+  },
+  {
+    "code": "CSM_APPR_POP",
+    "title": "결재선 상세편집 팝업",
+    "legacy": [
+      "/admin/csm/appr-cfg/detail",
+      "/admin/csm-appr-pop"
+    ],
+    "html": "/pages/csm/appr-cfg-detail.html"
+  },
+  {
+    "code": "UOM_LEAVE_MGT",
+    "title": "휴직·퇴사",
+    "legacy": [
+      "/admin/uom/leave-mgt",
+      "/admin/uom-leave-mgt"
+    ],
+    "html": "/pages/uom/leave-mgt.html"
+  },
+  {
+    "code": "UOM_AUTH_GRP",
+    "title": "권한그룹 관리",
+    "legacy": [
+      "/admin/uom/auth-grp",
+      "/admin/author-group",
+      "/admin/uom-auth-grp"
+    ],
+    "html": "/pages/uom/auth-grp.html"
+  },
+  {
+    "code": "AMM_MENU_AUTH",
+    "title": "권한별 메뉴 접근 설정",
+    "legacy": [
+      "/admin/amm/menu-auth",
+      "/amm/menu-permission",
+      "/admin/amm-menu-auth"
+    ],
+    "html": "/pages/amm/menu-auth.html"
+  },
+  {
+    "code": "AMM_PROG_AUTH",
+    "title": "권한별 API 호출 설정",
+    "legacy": [
+      "/admin/amm/prog-auth",
+      "/amm/api-permission",
+      "/admin/amm-prog-auth"
+    ],
+    "html": "/pages/amm/prog-auth.html"
+  },
+  {
+    "code": "AMM_MAP_GRP",
+    "title": "권한관리",
+    "legacy": [
+      "/admin/amm/map-grp",
+      "/amm/group-authority",
+      "/admin/amm-map-grp"
+    ],
+    "html": "/pages/amm/map-grp.html"
+  },
+  {
+    "code": "CIM_SYS_CFG",
+    "title": "시스템 환경설정 관리",
+    "legacy": [
+      "/admin/cim/sys-cfg",
+      "/admin/config",
+      "/admin/cim-sys-cfg"
+    ],
+    "html": "/pages/cim/sys-cfg.html"
+  },
+  {
+    "code": "CIM_CAT_TREE",
+    "title": "공통 분류체계 관리",
+    "legacy": [
+      "/admin/cim/cat-tree",
+      "/cim/category",
+      "/admin/cim-cat-tree"
+    ],
+    "html": "/pages/cim/cat-tree.html"
+  },
+  {
+    "code": "CSM_FILE_POL",
+    "title": "파일 업로드 정책 관리",
+    "legacy": [
+      "/admin/csm/file-pol",
+      "/admin/file-policy",
+      "/admin/csm-file-pol"
+    ],
+    "html": "/pages/csm/file-pol.html"
+  },
+  {
+    "code": "OAM_STAT_USE",
+    "title": "시스템 사용현황 통계",
+    "legacy": [
+      "/admin/oam/stat-use",
+      "/oam/usage-statistics",
+      "/admin/oam-stat-use"
+    ],
+    "html": "/pages/oam/stat-use.html"
+  },
+  {
+    "code": "CDV_CODE_DIR",
+    "title": "공통코드·업무기준",
+    "legacy": [
+      "/user/cdv/code-dir",
+      "/cdv/common-code",
+      "/admin/cdv-code-dir"
+    ],
+    "html": "/pages/cdv/code-dir.html"
+  },
+  {
+    "code": "SERVICE_APPROVAL",
+    "title": "관리자 변경 승인 관리",
+    "legacy": [
+      "/admin/approval",
+      "/admin/service-approval"
+    ],
+    "html": "/pages/legacy/approval.html"
+  },
+  {
+    "code": "SUPPORT_DATA_DICTIONARY",
+    "title": "데이터사전 관리",
+    "legacy": [
+      "/admin/data-dictionary",
+      "/admin/support-data-dictionary"
+    ],
+    "html": "/pages/legacy/data-dictionary.html"
+  },
+  {
+    "code": "OAM_OPS_STATUS",
+    "title": "운영 현황",
+    "legacy": [
+      "/admin/oam/ops-status"
+    ],
+    "html": "/pages/oam/ops-status.html"
+  },
+  {
+    "code": "OAM_IF_MGT",
+    "title": "연계 시스템 관리",
+    "legacy": [
+      "/admin/oam/if-mgt"
+    ],
+    "html": "/pages/oam/if-mgt.html"
+  }
+]

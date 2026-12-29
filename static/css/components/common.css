@@ -1,0 +1,6313 @@
+/* ==========================================================================
+ * File    : components/common.css
+ * Desc    : 공통 컴포넌트(버튼·입력·패널·표·모달·트리·탭) + WCPS 업무 화면 변형(조직·사용자그룹·직위·메뉴 권한)
+ * 주사용 화면: 로그인, 대시보드 및 사용자·조직·권한 등 업무 화면 전체(JS 생성 DOM 포함)
+ * 지원 해상도: 카드 자동 배치; 90rem~40rem 구간에서 업무 영역별 반응형 적용
+ * 의존 공통 : base/variables.css(토큰), reset.css, typography.css. 이 파일 뒤에 layout.css·application.css·pages/ 가 로드된다.
+ * 변경 내역 : 2026-12-24 - 탭 인디케이터 두께를 토큰(--tab-indicator-width, 2px)으로 통일, 조회 버튼 aria-busy 스타일 추가
+ *             2026-12-24 - 중복 선언·빈 규칙 정리, 오류색·표면색 토큰 적용
+ *             2026-11-15 - 검색·목록·입력 주요 동작 버튼 정렬 보강
+ *
+ * [구성] 위에서 아래 순서가 곧 캐스케이드 순서다. 같은 선택자를 뒤 구간이 다시 선언하면 뒤 값이 최종이다.
+ *   1) 공통 컨트롤 기본값(버튼·입력·패널·표)          ← "UI설명: 공통 버튼·입력·패널·목록·표 및 안내"
+ *   2) WCPS 검색·공통 UI 표준(조회폼 4열 그리드 등)   ← "WCPS 검색 표준", "WCPS 공통 UI 표준"
+ *   3) 업무 변형: 사용자·메뉴·직위·조직·그룹·권한 화면 ← 각 "UI설명:" 블록(상태 클래스는 [주의] 로 부여 JS 표기)
+ *   4) 모달·트리·라디오 그룹·폼 필드 레이아웃
+ *   5) 맨 아래 "WCPS 공통 ... 표준" 3종(버튼·액션 위치·탭)과 조회 버튼 busy 스타일 ← 가장 마지막에 이겨야 하는 최종 표준
+ * [주의] 범용 규칙과 업무 규칙이 같은 요소·속성을 서로 덮어쓰는 구조라, 순서를 지킨 채 나눌 수 없다(분리 시 화면 변동 확인됨).
+ *        새 범용 규칙은 5) 구간 또는 components/form.css·data-grid.css 에, 업무 전용 규칙은 pages/ 에 추가한다.
+ * [주의] px 직접 사용: 테두리 폭과 배지의 알약 모양은 전용 토큰이 없어 직접 지정한다. 4px 테두리는 안내·화면 제목 강조용이다.
+ * TODO:[개선안] 범용 컴포넌트를 components/controls·form·data-grid·feedback 로 재작성하고 화면을 단계 전환한다(docs/css-standardization.md).
+ ========================================================================== */
+
+/* UI설명: 공통 버튼·입력·패널·목록·표 및 안내.
+ * 사용처: 로그인, 대시보드와 업무 화면의 JS 생성 DOM.
+ * 직접 사용 확인 클래스: button, button-secondary, text-button, form-control, panel,
+ * panel-heading, simple-list, table-scroll, simple-table, notice, muted, page-description.
+ */
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 가로 플렉스 배치, 가운데 정렬, 세로 중앙 정렬
+ */
+.button {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: center;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-surface);
+  background: var(--color-brand);
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap; /* 줄바꿈 방지 */
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.button:hover {
+  background: var(--color-brand-hover);
+}
+
+/* [공통] 버튼·링크 (74개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 색·테두리
+ */
+.button-secondary {
+  color: var(--color-brand);
+  background: var(--color-surface);
+}
+
+.button-secondary:hover {
+  background: var(--color-selected);
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 색·테두리
+ */
+.button:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+  cursor: not-allowed;
+}
+
+/* 텍스트 형태 버튼. 링크처럼 보일 때 text-button-link를 함께 적용한다. */
+/* [공통] 버튼·링크 (39개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/map-usr-screen.js 외)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.text-button {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+  border-radius: 6px; /* 모서리 둥글게 */
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* [공통] 버튼·링크 (12개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/map-usr-screen.js 외)
+ * 역할: 색·테두리, 글자 모양
+ */
+.text-button-link {
+  color: var(--color-brand);
+  text-align: left;
+  text-decoration: none;
+}
+
+.text-button-link:hover {
+  text-decoration: underline;
+}
+
+/* 입력 및 선택 컨트롤의 공통 기본 스타일. */
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정, 여백·간격, 색·테두리
+ */
+.form-control {
+  min-height: var(--control-height);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+input.form-control,
+select.form-control {
+  height: var(--control-height);
+  padding-block: 0;
+}
+
+/* WCPS 검색 표준: 검색어 250px, 선택 콤보 160px, 코드/명칭 200px */
+/* [공통] 조회 조건 영역 외 5개 클래스 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 최대 너비 제한
+ */
+.search-box input[type="search"],
+.search-box input.search-control,
+[class*="-search-form"] input[type="search"],
+[class*="-search-grid"] input[type="search"],
+[class*="-filter-grid"] input[type="search"],
+.notice-board__search-row > .form-field:nth-of-type(3) input,
+.community-board__search-row input[type="search"],
+.faq-page input[type="search"],
+.help-page input[type="search"] {
+  width: min(var(--search-input-width), 100%); /* 표준 250px, 칸이 좁으면 칸 폭까지 줄어듦 */
+  min-width: 0; /* [주의] 삭제 금지: 최소 폭 고정 시 4열 한 칸을 넘어 옆 필드 레이블을 덮음 */
+  max-width: 100%;
+}
+
+/* [공통] 입력 폼 외 4개 클래스 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 최대 너비 제한
+ */
+.search-box select.form-control,
+[class*="-search-form"] select.form-control,
+[class*="-search-grid"] select.form-control,
+[class*="-filter-grid"] select.form-control,
+.notice-board__search-row select,
+.community-board__search-row select,
+.faq-page select,
+.help-page select {
+  width: min(var(--select-width), 100%); /* 표준 160px, 칸이 좁으면 칸 폭까지 줄어듦 */
+  min-width: 0; /* [주의] 삭제 금지: 최소 폭 고정 시 한 칸을 넘어 옆 필드 레이블을 덮음 */
+  max-width: var(--select-width);
+}
+
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  /* [공통] 조회 조건 영역 외 4개 클래스 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 최대 너비 제한
+   */
+  .search-box input[type="search"],
+  [class*="-search-form"] input[type="search"],
+  [class*="-search-grid"] input[type="search"],
+  [class*="-filter-grid"] input[type="search"],
+  .notice-board__search-row > .form-field:nth-of-type(3) input,
+  .community-board__search-row input[type="search"],
+  .faq-page input[type="search"],
+  .help-page input[type="search"] {
+    width: 100%; /* 부모 너비에 맞춤 */
+    min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+    max-width: 100%;
+  }
+
+  /* [공통] 입력 폼 외 4개 클래스 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 최대 너비 제한
+   */
+  .search-box select.form-control,
+  [class*="-search-form"] select.form-control,
+  [class*="-search-grid"] select.form-control,
+  [class*="-filter-grid"] select.form-control,
+  .notice-board__search-row select,
+  .community-board__search-row select,
+  .faq-page select,
+  .help-page select {
+    width: 100%; /* 부모 너비에 맞춤 */
+    min-width: 160px;
+    max-width: 100%;
+  }
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 색·테두리
+ */
+.form-control:hover {
+  border-color: #aab8ca;
+}
+
+.form-control:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(47 111 192 / 12%);
+}
+
+/* 공통 패널과 제목·우측 동작 배치. */
+/* [공통] 영역 패널 (67개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+ * 역할: 여백·간격, 색·테두리
+ */
+.panel {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel); /* 모서리 둥글게 */
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+/* [공통] 제목 영역 (42개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.panel-heading {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.panel-heading h2 {
+  margin: 0;
+}
+
+/* 단순 목록. 항목 사이 구분선이 필요하면 simple-list-divided를 함께 사용한다. */
+/* [갤러리 외 4개 화면] 목록 (cdv/gallery-screen.js 외 4)
+ * 역할: 여백·간격
+ */
+.simple-list {
+  padding: 0;
+  list-style: none;
+}
+
+.simple-list li {
+  padding: var(--space-sm) 0;
+}
+
+/* [게시판 외 2개 화면] 목록 (cmn/brd-post-screen.js 외 2)
+ * 역할: 색·테두리
+ */
+.simple-list-divided li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* 좁은 화면에서는 표를 감싼 영역만 가로 스크롤한다. */
+/* [공통] 표 (19개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 넘침 처리
+ */
+.table-scroll {
+  overflow-x: auto; /* 넘치면 스크롤 */
+}
+
+/* [공통] 탭 (16개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 cim/cal-mgt-screen.js 외)
+ * 역할: 크기 지정, 색·테두리, 글자 모양
+ */
+.simple-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.simple-table th,
+.simple-table td {
+  padding: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.simple-table th {
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+.simple-table tbody tr:nth-child(even) {
+  background: #f8faff;
+}
+
+.simple-table tbody tr:hover {
+  background: var(--color-selected);
+}
+
+/* WCPS 공통 UI 표준: 컨트롤·조회조건·목록 선택열·영역 간격 */
+/* [주의] !important: 화면별 gap 선언이 많아 뒤 규칙이 덮지 못하게 고정한다. TODO:[개선안] 덧씌우기 정리 후 제거 */
+/* [공통] 화면 전체 레이아웃 컨테이너 외 1개 클래스 (52개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격
+ */
+.portal-page,
+.organization-page {
+  gap: 8px !important;
+}
+
+/* [공통] 조회 조건 영역 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 4열 그리드 배치, 여백·간격
+ */
+.search-box,
+[class*="-search-form"],
+[class*="-filter-form"],
+[class*="-search-grid"],
+[class*="-filter-grid"] {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4열 그리드 */
+  column-gap: 20px;
+  row-gap: 10px;
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+}
+
+/* [공통] 조회 조건 영역 - 제목 + 조회폼 래퍼 (cim/code-mgt 등 admin-kit 기반 화면 약 15개)
+ * 역할: <section class="search-box"><h2/><form class="…search-grid"> 구조에서 폼이 4열 그리드의 한 칸에 갇히지 않고 전체 폭을 쓰게 한다
+ */
+.search-box:has(> form) {
+  grid-template-columns: minmax(0, 1fr); /* [주의] 삭제 금지: 래퍼는 1열, 4열 분할은 안쪽 폼이 담당(중첩 그리드로 레이블이 겹치는 문제 방지) */
+}
+
+/* [공통] 조회 조건 영역 - .detail-form-grid 와 같이 쓰는 조회폼 간격 (cim/cal-mgt 등)
+ * 역할: .detail-form-grid 의 행 간격 8px 이 조회폼 표준(열 20px, 행 10px)을 덮지 않게 한다
+ */
+.detail-form-grid[class*="-search-grid"],
+.detail-form-grid[class*="-search-form"] {
+  column-gap: 20px;
+  row-gap: 10px;
+}
+
+/* [공통] 조회 조건 영역 - 표준 보조 클래스·반응형 (조회폼 표준을 쓰는 모든 화면)
+ * 역할: ① .form-field-wide 필드는 2칸 사용 ② .search-actions-row 는 필드가 7개 이상일 때 버튼 영역을 마지막 별도 행 우측 끝에 둔다
+ *       ③ 화면이 좁아지면 열 수를 4→3→2→1 로 줄이고, 고정 위치(2행 4열)인 버튼 영역은 마지막 행으로 옮긴다
+ */
+/* [공통] 조회 조건 영역 - 체크박스·라디오 컨트롤
+ * 역할: 조회폼 안의 체크박스는 32px 컨트롤 표준 높이를 적용하지 않고 16px 로 표시한다
+ */
+.search-box input[type="checkbox"],
+[class*="-search-form"] input[type="checkbox"],
+[class*="-search-grid"] input[type="checkbox"],
+[class*="-filter-form"] input[type="checkbox"],
+[class*="-filter-grid"] input[type="checkbox"] {
+  width: 16px; /* 체크박스 표준 크기 16px */
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+.search-box > .form-field.form-field-wide,
+[class*="-search-form"] > .form-field.form-field-wide,
+[class*="-search-grid"] > .form-field.form-field-wide,
+[class*="-filter-form"] > .form-field.form-field-wide,
+[class*="-filter-grid"] > .form-field.form-field-wide {
+  grid-column: span 2; /* 4열 그리드에서 2칸 사용 */
+}
+
+.search-box > .search-actions.search-actions-row,
+[class*="-search-form"] > .search-actions.search-actions-row,
+[class*="-search-grid"] > .search-actions.search-actions-row,
+[class*="-filter-form"] > .search-actions.search-actions-row,
+[class*="-filter-grid"] > .search-actions.search-actions-row {
+  grid-area: auto; /* [주의] 공통 .search-actions 는 grid-area: 2 / 4 고정이라 해제해야 별도 행에 놓임 */
+  grid-column: 1 / -1;
+  justify-self: end; /* 우측 끝 */
+}
+
+@media (width <= 80rem) { /* 80rem=1280px (16px 기준) */
+  .search-box,
+  [class*="-search-form"],
+  [class*="-search-grid"],
+  [class*="-filter-form"],
+  [class*="-filter-grid"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3열 그리드 */
+  }
+}
+
+@media (width <= 64rem) { /* 64rem=1024px (16px 기준) */
+  .search-box,
+  [class*="-search-form"],
+  [class*="-search-grid"],
+  [class*="-filter-form"],
+  [class*="-filter-grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+}
+
+@media (width <= 80rem) { /* 80rem=1280px (16px 기준) */
+  .search-box > .search-actions,
+  [class*="-search-form"] > .search-actions,
+  [class*="-search-grid"] > .search-actions,
+  [class*="-filter-form"] > .search-actions,
+  [class*="-filter-grid"] > .search-actions {
+    grid-area: auto;
+    grid-column: 1 / -1; /* 열이 줄면 없는 4열을 만들지 않도록 마지막 행 전체 폭에서 우측 끝 */
+    justify-self: end;
+  }
+}
+
+@media (width <= 38rem) { /* 38rem=608px (16px 기준) */
+  .search-box,
+  [class*="-search-form"],
+  [class*="-search-grid"],
+  [class*="-filter-form"],
+  [class*="-filter-grid"] {
+    grid-template-columns: minmax(0, 1fr); /* 1열 */
+  }
+
+  .search-box > .form-field.form-field-wide,
+  [class*="-search-form"] > .form-field.form-field-wide,
+  [class*="-search-grid"] > .form-field.form-field-wide,
+  [class*="-filter-form"] > .form-field.form-field-wide,
+  [class*="-filter-grid"] > .form-field.form-field-wide {
+    grid-column: auto; /* 1열에서는 span 2 가 암묵 열을 만들지 않도록 해제 */
+  }
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격
+ */
+.button {
+  gap: 10px;
+}
+
+/* [공통] 작업 버튼 영역 (22개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 여백·간격
+ */
+.toolbar-group,
+[class*="-actions"] {
+  gap: 10px;
+}
+
+
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 3열 그리드 배치, 크기 지정, 여백·간격
+ */
+.search-box .form-field,
+[class*="-search-form"] .form-field,
+[class*="-filter-form"] .form-field,
+[class*="-search-grid"] .form-field,
+[class*="-filter-grid"] .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: var(--search-label-width, 80px) 8px minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 0;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+/* [공통] 입력 폼 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 여백·간격, 글자 모양
+ */
+.search-box .form-field-label,
+[class*="-search-form"] .form-field-label,
+[class*="-filter-form"] .form-field-label,
+[class*="-search-grid"] .form-field-label,
+[class*="-filter-grid"] .form-field-label {
+  grid-column: 1;
+  margin: 0;
+  white-space: normal; /* 80px 를 넘는 긴 레이블(예: 코드그룹명/코드)은 줄바꿈해 입력칸을 덮지 않게 함 */
+  word-break: keep-all; /* 한글 단어 중간에서 끊지 않음 */
+  line-height: 1.25;
+}
+
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.search-box .form-field > :not(:first-child),
+[class*="-search-form"] .form-field > :not(:first-child),
+[class*="-filter-form"] .form-field > :not(:first-child),
+[class*="-search-grid"] .form-field > :not(:first-child),
+[class*="-filter-grid"] .form-field > :not(:first-child) {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* [공통] 조회 조건 영역 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.search-box input,
+.search-box select,
+[class*="-search-form"] input,
+[class*="-search-form"] select,
+[class*="-filter-form"] input,
+[class*="-filter-form"] select,
+[class*="-search-grid"] input,
+[class*="-search-grid"] select,
+[class*="-filter-grid"] input,
+[class*="-filter-grid"] select {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+[class*="summary-card"],
+[class*="kpi"] {
+  min-height: 44px;
+  height: 44px;
+}
+
+/* [공통 컴포넌트] 입력 항목 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 기타 스타일
+ */
+.simple-table.selection-grid {
+  table-layout: fixed;
+}
+
+.simple-table.selection-grid th:first-child,
+.simple-table.selection-grid td:first-child {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding-right: 6px;
+  padding-left: 6px;
+  text-align: center;
+}
+
+.simple-table.selection-grid th:first-child input[type="checkbox"],
+.simple-table.selection-grid td:first-child input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+
+/* 안내와 보조 설명에 사용하는 공통 메시지 스타일. */
+/* [공통] 안내 문구 (35개 파일: 화면 config/menu-routes.js, 화면 features/my-page/my-info-service.js 외)
+ * 역할: 여백·간격, 색·테두리
+ */
+.notice {
+  padding: var(--space-sm) var(--space-md);
+  border-left: 4px solid var(--color-notice-text);
+  color: var(--color-notice-text);
+  background: var(--color-notice-background);
+  overflow-wrap: anywhere;
+}
+
+/* [공통] 요소 스타일 외 1개 클래스 (50개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 색·테두리
+ */
+.muted,
+.page-description {
+  color: var(--color-text-secondary);
+}
+
+/* [공통] 화면 전체 레이아웃 컨테이너 (9개 파일: 화면 cim/code-mgt-screen.js, 화면 cim/sys-application-screen.js 외)
+ * 역할: 여백·간격
+ */
+.page-description {
+  margin-bottom: var(--space-sm);
+}
+
+/* 카드 최소 너비는 --card-min-width로 조정할 수 있으며 기본값은 15rem이다. */
+/* [dashboard] 요약·통계 카드 (das/dashboard-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.card-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width, 15rem)), 1fr)); /* 15rem=240px (16px 기준) */
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+/* 요약 수치와 폼 오류 메시지의 공통 강조 스타일. */
+/* [통계 대시보드] 요약·통계 카드 (oam/stat-use-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.summary-value {
+  color: var(--color-brand);
+  font-size: 1.5rem; /* 24px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [code-mgt 외 1개 화면] 입력 폼 (cim/code-mgt-screen.js 외 1)
+ * 역할: 색·테두리
+ */
+.form-message {
+  color: var(--color-error);
+}
+
+/* UI설명: 사용자 검색·목록과 등록·수정 폼.
+ * 사용처: user-mgt.js, user-mgt-live.js, user-mgt-detail.js 및 user-form.js.
+ * 직접 사용 확인 클래스: users-page, users-heading, users-search-grid, users-table,
+ * user-detail-page, user-editor-fields, user-id-check-message, pagination-button.
+ */
+/* [사용처 미확인] 화면 전체 레이아웃 컨테이너 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 그리드 배치, 최대 너비 제한 및 중앙 정렬, 여백·간격
+ */
+.users-page {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  max-width: 100rem; /* 1600px (16px 기준) - 최대 너비 제한 */
+  margin: 0 auto; /* 좌우 여백을 동일하게 주어 중앙 정렬 */
+}
+
+/* [사용처 미확인] 제목 영역 외 6개 클래스 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬
+ */
+.users-heading,
+.users-list-actions,
+.users-action-buttons,
+.users-form-actions,
+.users-pagination,
+.users-pagination-row,
+.users-confirmation {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [사용처 미확인] 제목 영역 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+.users-heading,
+.users-list-actions {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+}
+
+/* [공통] 화면 전체 레이아웃 컨테이너 (9개 파일: 화면 cim/code-mgt-screen.js, 화면 cim/sys-application-screen.js 외)
+ * 역할: 여백·간격
+ */
+.users-heading .page-description {
+  margin-bottom: 0;
+}
+
+/* [공통] 영역 패널 (67개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+ * 역할: 크기 지정, 여백·간격
+ */
+.users-page .panel {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  padding: var(--space-md);
+}
+
+/* [공통] 제목 영역 (42개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격
+ */
+.users-page .panel-heading {
+  margin-bottom: var(--space-md);
+}
+
+/* UI설명: 업무 화면 패널 제목의 공통 강조.
+ * 사용처: user-mgt.js, sys-application.js, map-usr.html, usr-grp.js의 패널 제목.
+ * 직접 사용 확인 클래스: users-page, application-page, user-authority-page, user-group-page, panel-heading.
+ * [주의] 4px 강조선은 전용 두께 토큰이 없어 직접 지정한다.
+ */
+.users-page .panel-heading h2,
+.application-page .panel-heading h2,
+.user-authority-page .panel-heading h2,
+.user-group-page .panel-heading h2 {
+  padding-left: 0.75rem; /* 12px (16px 기준) - 안쪽 여백 */
+  border-left: 4px solid var(--color-brand);
+}
+
+/* 사용자 검색과 사용자 상세 폼: 화면별 검색·입력 필드를 두 열 그리드로 배치한다. */
+/* [account-request-admin.js] 조회 조건 영역 외 1개 클래스 (uom/account-request-admin.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.users-search-grid,
+.user-editor-fields {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: var(--space-sm) var(--space-md);
+}
+
+/* 64rem 초과: 검색 조건 두 쌍과 조회 버튼을 안정적으로 정렬한다. */
+@media (width > 64rem) { /* 64rem=1024px (16px 기준) */
+  /* [account-request-admin.js] 조회 조건 영역 (uom/account-request-admin.js)
+   * 역할: 2열 그리드 배치, 여백·간격
+   */
+  .users-search-form {
+    display: grid; /* 그리드 배치 */
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-sm);
+  }
+
+}
+
+.users-search-form {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-search-bg);
+}
+
+/* [권한그룹 관리] 입력 항목 (uom/auth-grp-screen.js)
+ * 역할: 여백·간격
+ */
+.users-search-grid .inline-field {
+  margin-bottom: 0;
+}
+
+/* [권한그룹 관리] 입력 항목 (uom/auth-grp-screen.js)
+ * 역할: 최대 너비 제한
+ */
+.users-search-grid .inline-control {
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: none;
+}
+
+/* [account-request-admin.js] 작업 버튼 영역 (uom/account-request-admin.js)
+ * 역할: 여백·간격
+ */
+.users-form-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+/* [사용처 미확인] 작업 버튼 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 크기 지정, 여백·간격
+ */
+.users-list-actions {
+  min-height: 2.5rem; /* 40px (16px 기준) - 최소 높이 */
+  margin-bottom: var(--space-sm);
+}
+
+/* [account-request-admin.js] 목록 (uom/account-request-admin.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.users-list-meta {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-md);
+}
+
+/* [사용처 미확인] 건수 표시 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리, 글자 모양
+ */
+.users-total {
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+/* [account-request-admin.js] 목록 (uom/account-request-admin.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.users-list-meta strong {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* [사용처 미확인] 작업 버튼 영역 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+.users-action-buttons,
+.users-confirmation {
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* UI설명: 목록 작업이 줄바꿈되어도 오른쪽 기준을 유지한다.
+ * 사용처: user-mgt.js, user-mgt-live.js > .users-list-actions.
+ * 직접 사용 확인 클래스: users-action-buttons.
+ */
+/* [사용처 미확인] 작업 버튼 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+.users-action-buttons {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 화면에서 숨김 처리
+ */
+.users-confirmation[hidden] {
+  display: none; /* 숨김 */
+}
+
+/* [account-request-admin.js] 요소 스타일 (uom/account-request-admin.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.users-feedback {
+  margin: var(--space-sm) 0;
+  color: var(--color-brand);
+}
+
+.users-feedback:empty {
+  display: none; /* 숨김 */
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 2열 그리드 배치, 여백·간격, 색·테두리
+ */
+.users-reason {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); /* 30rem=480px (16px 기준) */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.users-reason p {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 색·테두리
+ */
+.users-confirmation {
+  margin-bottom: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid #e2b93d;
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-notice-background);
+}
+
+.users-confirmation p {
+  margin-right: auto;
+  font-weight: 700;
+}
+
+/* [account-request-admin.js] 탭 (uom/account-request-admin.js)
+ * 역할: 색·테두리
+ */
+.users-table-scroll {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+/* [account-request-admin.js] 탭 (uom/account-request-admin.js)
+ * 역할: 크기 지정
+ */
+.users-table {
+  min-width: 60rem; /* 960px (16px 기준) - 최소 너비 */
+}
+
+.users-table th,
+.users-table td {
+  height: 2.75rem; /* 44px (16px 기준) - 높이 */
+  padding-right: var(--space-sm);
+  padding-left: var(--space-sm);
+}
+
+.users-table tbody tr:hover {
+  background: #f8faff;
+}
+
+.users-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* [사용처 미확인] 열 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 크기 지정, 글자 모양
+ */
+.users-check-cell {
+  width: 3rem; /* 48px (16px 기준) - 너비 */
+  text-align: center;
+}
+
+.users-check-cell input {
+  width: 1rem; /* 16px (16px 기준) - 너비 */
+  height: 1rem; /* 16px (16px 기준) - 높이 */
+  accent-color: var(--color-brand);
+}
+
+/* [공통] 요약·통계 카드 외 1개 클래스 (13개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 가로 플렉스 배치, 가운데 정렬, 크기 지정
+ */
+.status-badge,
+.lock-badge {
+  display: inline-flex;
+  min-width: 3.25rem; /* 52px (16px 기준) - 최소 너비 */
+  justify-content: center;
+  padding: 0.15rem 0.5rem; /* 2.4px 8px (16px 기준) - 안쪽 여백 */
+  border-radius: 999px; /* [주의] 배지 높이와 무관하게 양끝을 둥글게 한다; 전용 토큰 없음. */
+  color: var(--color-success);
+  background: #e9f7f0;
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [공통] 요약·통계 카드 (93개 파일: 화면 features/calendar/meeting-service.js, 화면 features/community/help-service.js 외)
+ * 역할: 색·테두리
+ */
+.status-LEAVE {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+/* [주의] dashboard.js: 중요 공지에 is-important; user-mgt.js 및 user-mgt-live.js:
+ * 잠긴 계정에 is-locked를 데이터 렌더링 시 부여한다.
+ */
+/* [공통] 요약·통계 카드 외 2개 클래스 (93개 파일: 화면 features/calendar/meeting-service.js, 화면 features/community/help-service.js 외)
+ * 역할: 색·테두리
+ */
+.status-RETIRED,
+.status-badge.is-important,
+.lock-badge.is-locked {
+  color: var(--color-error);
+  background: #fff0ee;
+}
+
+/* [사용처 미확인] 상태 표시 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리
+ */
+.lock-badge {
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+/* [사용처 미확인] 페이지 이동 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+.users-pagination-row {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+/* [공통] 페이지 이동 (13개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-screen.js 외)
+ * 역할: 3열 그리드 배치, 여백·간격
+ */
+.pagination-footer {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+/* [공통 컴포넌트] 페이지 이동 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.pagination-size-control {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  justify-self: start;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공통 컴포넌트] 페이지 이동 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 크기 지정
+ */
+.pagination-size-select {
+  width: auto;
+  min-width: 5rem; /* 80px (16px 기준) - 최소 너비 */
+}
+
+/* [공통] 페이지 이동 외 3개 클래스 (10개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 가로 플렉스 배치, 가운데 정렬, 세로 중앙 정렬
+ */
+.pagination-footer .pagination,
+.pagination-footer .users-pagination,
+.pagination-footer .organization-pagination,
+.pagination-footer .user-group-pagination {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  grid-column: 2;
+  justify-content: center;
+  justify-self: center;
+}
+
+/* [사용처 미확인] 페이지 이동 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+.users-pagination {
+  gap: var(--space-xs);
+}
+
+/* [공통 컴포넌트] 페이지 이동 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 크기 지정, 여백·간격, 색·테두리
+ */
+.pagination-button {
+  min-width: 2.25rem; /* 36px (16px 기준) - 최소 너비 */
+  min-height: 2.25rem; /* 36px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+  /* 공통 주요 버튼의 흰 글씨가 밝은 페이지 버튼 배경에 묻히지 않게 한다. */
+  color: var(--color-text-primary);
+  width: auto;
+  flex-shrink: 0; /* 줄어들지 않음 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [주의] user-mgt.js와 org-tree.js: 페이지 선택 후 현재 페이지에 is-current를 렌더링한다. */
+/* [공통 컴포넌트] 페이지 이동 외 1개 클래스 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 색·테두리
+ */
+.pagination-button:hover,
+.pagination-button.is-current {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  background: var(--color-selected);
+}
+
+#users-page-size {
+  min-height: 2.25rem; /* 36px (16px 기준) - 최소 높이 */
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-xs);
+}
+
+/* 사이드바를 제외한 본문이 좁아질 때 표시 건수와 이동 버튼을 각각 한 행에 둔다. */
+@media (width <= 64rem) { /* 64rem=1024px (16px 기준) */
+  /* [공통] 페이지 이동 (13개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .pagination-footer {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: center;
+  }
+  /* [공통] 페이지 이동 외 3개 클래스 (10개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+   * 역할: 최대 너비 제한
+   */
+  .pagination-footer .pagination,
+  .pagination-footer .users-pagination,
+  .pagination-footer .organization-pagination,
+  .pagination-footer .user-group-pagination {
+    grid-column: 1;
+    max-width: 100%;
+    justify-content: center;
+  }
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+.users-editor {
+  scroll-margin-top: var(--space-md);
+}
+
+/* [code-mgt 외 1개 화면] 입력 폼 (cim/code-mgt-screen.js 외 1)
+ * 역할: 기타 스타일
+ */
+.user-editor-fields .form-message {
+  grid-column: 1 / -1;
+}
+
+/* 사용자 등록·수정 전용 화면. 필드 정의와 폼은 등록/수정에서 함께 사용한다. */
+/* [사용처 미확인] 화면 전체 레이아웃 컨테이너 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 그리드 배치, 최대 너비 제한 및 중앙 정렬, 여백·간격
+ */
+.user-detail-page {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+  max-width: 75rem; /* 1200px (16px 기준) - 최대 너비 제한 */
+  margin: 0 auto; /* 좌우 여백을 동일하게 주어 중앙 정렬 */
+}
+
+/* [사용처 미확인] 제목 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+.user-detail-heading {
+  margin-bottom: 0;
+}
+
+/* [사용처 미확인] 상세 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+.user-detail-panel {
+  padding: var(--space-md);
+}
+
+/* 64rem 이하: 사용자 상세 입력을 단일 열로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 64rem) { /* 64rem=1024px (16px 기준) */
+  /* [user-form.js] 입력 항목 (uom/user-form.js)
+   * 역할: 기타 스타일
+   */
+  .user-detail-page .user-editor-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [user-form.js] 입력 폼 외 1개 클래스 (uom/user-form.js)
+   * 역할: 기타 스타일
+   */
+  .user-detail-page .user-form-field-wide,
+  .user-detail-page .form-message {
+    grid-column: auto;
+  }
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리, 글자 모양
+ */
+.required-note {
+  color: var(--color-error);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [user-form.js] 입력 폼 (uom/user-form.js)
+ * 역할: 기타 스타일
+ */
+.user-form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.user-form-field-wide textarea {
+  min-height: 6rem; /* 96px (16px 기준) - 최소 높이 */
+  resize: vertical;
+}
+
+/* [user-form.js] 입력 항목 (uom/user-form.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.user-login-id-control {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 글자 모양
+ */
+.user-login-id-control .button {
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [user-form.js] 안내 문구 (uom/user-form.js)
+ * 역할: 크기 지정, 색·테두리, 글자 모양
+ */
+.user-id-check-message {
+  min-height: 1.2em;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+/* [주의] user-form.js: 아이디 중복 확인 성공·실패에 따라 is-success/is-error를 변경한다. */
+/* [배치 운영 외 1개 화면] 요소 스타일 (oam/batch-mgt-screen.js 외 1)
+ * 역할: 색·테두리
+ */
+.user-id-check-message.is-success {
+  color: var(--color-success);
+}
+
+/* [주의] user-mgt-detail.js: 상세 조회·저장 실패 시 is-error를 부여한다. */
+/* [공통] 요소 스타일 (10개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리
+ */
+.user-id-check-message.is-error,
+.user-detail-feedback.is-error {
+  color: var(--color-error);
+}
+
+/* [user-form.js] 입력 폼 (uom/user-form.js)
+ * 역할: 여백·간격
+ */
+.user-form-message {
+  margin: 0;
+}
+
+/* [사용처 미확인] 작업 버튼 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 가로 플렉스 배치, 오른쪽 정렬, 세로 중앙 정렬
+ */
+.user-detail-actions {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+/* 48rem 이하: 공통 모바일 레이아웃과 같은 분기에서 사용자 목록·폼을 재배치한다. */
+@media (width <= 48rem) {  /* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+   * 역할: 크기 지정
+   */
+  .menu-search-actions {
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+
+  /* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .menu-search-actions .button {
+    flex: 1 1 0;
+  }
+
+
+  /* [사용처 미확인] 제목 영역 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .users-heading,
+  .users-list-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  /* [account-request-admin.js] 조회 조건 영역 외 1개 클래스 (uom/account-request-admin.js)
+   * 역할: 기타 스타일
+   */
+  .users-search-grid,
+  .user-editor-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [공통] 영역 패널 (67개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+   * 역할: 여백·간격
+   */
+  .users-page .panel {
+    padding: var(--space-md);
+  }
+
+  /* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .users-form-actions .button {
+    flex: 1;
+  }
+
+  /* [사용처 미확인] 작업 버튼 영역 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .users-action-buttons {
+    justify-content: flex-end; /* 오른쪽 정렬 */
+  }
+
+  /* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .users-reason {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [user-form.js] 입력 폼 (uom/user-form.js)
+   * 역할: 기타 스타일
+   */
+  .user-form-field-wide {
+    grid-column: auto;
+  }
+
+  /* [사용처 미확인] 상세 영역 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 여백·간격
+   */
+  .user-detail-panel {
+    padding: var(--space-md);
+  }
+
+  /* [사용처 미확인] 작업 버튼 영역 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .user-detail-actions {
+    justify-content: flex-end; /* 오른쪽 정렬 */
+  }
+
+  /* [사용처 미확인] 입력 항목 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .users-keyword-field,
+  .user-editor-fields .form-message {
+    grid-column: auto;
+  }
+
+  /* [사용처 미확인] 페이지 이동 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .users-pagination-row,
+  .users-pagination {
+    flex-wrap: wrap;
+  }
+}
+
+/* UI설명: 관리 화면의 검색·선택 바와 좌우 작업 영역.
+ * 사용처: auth-grp.js, menu-tree.js, code-mgt.js 및 pos-mgt.js.
+ * 직접 사용 확인 클래스: management-page, management-heading, filter-bar, split-workspace,
+ * role-workspace, role-tabs, role-tab, management-related-links.
+ */
+/* [메뉴 관리 외 2개 화면] 화면 전체 레이아웃 컨테이너 (amm/menu-tree-screen.js 외 2)
+ * 역할: 최대 너비 제한
+ */
+.management-page {
+  max-width: 100rem; /* 1600px (16px 기준) - 최대 너비 제한 */
+}
+
+/* [공통] 제목 영역 외 2개 클래스 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬
+ */
+.management-heading,
+.section-heading,
+.group-summary {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [공통] 제목 영역 외 1개 클래스 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 여백·간격
+ */
+.management-heading,
+.section-heading {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+}
+
+/* [공통] 제목 영역 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 여백·간격
+ */
+.management-heading {
+  margin-bottom: var(--space-sm);
+}
+
+/* [공통] 제목 영역 외 1개 클래스 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 여백·간격
+ */
+.management-heading h1,
+.management-heading .page-description {
+  margin-bottom: 0;
+}
+
+/* [권한그룹 관리] 제목 영역 (uom/auth-grp-screen.js)
+ * 역할: 여백·간격
+ */
+.section-heading {
+  margin-bottom: var(--space-sm);
+}
+
+.section-heading h3 {
+  margin: 0;
+  font-size: 0.9375rem; /* 15px (16px 기준) - 글자 크기 */
+}
+
+/* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.filter-bar {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+/* [메뉴 관리] 버튼·링크 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 오른쪽 정렬, 여백·간격
+ */
+.management-related-links {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-md);
+  margin: calc(-1 * var(--space-sm)) 0 var(--space-md); /* 앞선 제목 영역의 간격을 일부 상쇄한다. */
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+ * 역할: 글자 모양
+ */
+.filter-bar-label {
+  font-weight: 700;
+}
+
+/* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정
+ */
+.filter-bar-control {
+  min-width: 12rem; /* 192px (16px 기준) - 최소 너비 */
+}
+
+/* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정
+ */
+.filter-search-control {
+  min-width: 10rem; /* 160px (16px 기준) - 최소 너비 */
+  flex: 1 1 12rem; /* 1 1 192px (16px 기준) */
+}
+
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 글자 모양
+ */
+.management-stats {
+  margin-left: auto;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [메뉴 관리 외 1개 화면] 요소 스타일 (amm/menu-tree-screen.js 외 1)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.split-workspace {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(21rem, 0.9fr) minmax(36rem, 1.5fr); /* 21rem=336px, 36rem=576px (16px 기준) */
+  align-items: start;
+  gap: var(--space-md);
+}
+
+/* [공통] 영역 패널 (67개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+ * 역할: 크기 지정, 여백·간격
+ */
+.split-workspace > .panel {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  padding: var(--space-md);
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격
+ */
+.menu-tree-workspace {
+  align-items: stretch;
+  grid-template-columns: minmax(22.875rem, 3fr) minmax(0, 7fr); /* 22.875rem=366px (16px 기준) */
+  gap: 8px;
+}
+
+/* [공통] 영역 패널 (67개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+ * 역할: 여백·간격
+ */
+.menu-tree-workspace > .panel {
+  padding: 8px;
+}
+
+/* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 부모 기준 절대 배치
+ */
+.menu-search-actions {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+  margin-left: 0;
+  transform: translateY(-50%);
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+}
+
+/* [공통] 제목 영역 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 크기 지정, 여백·간격
+ */
+.menu-management-page > .management-heading {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  margin-bottom: 8px;
+}
+
+.menu-management-page > .management-heading nav {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [공통] 조회 조건 영역 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격
+ */
+.menu-management-page > .search-box {
+  margin-bottom: 8px;
+  padding: 8px;
+}
+
+/* [공통] 버튼·링크 외 1개 클래스 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.menu-tree-workspace .button,
+.menu-detail-form .button,
+.menu-detail-form .form-control,
+.menu-detail-form input.form-control,
+.menu-detail-form select.form-control {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.menu-detail-form textarea.form-control {
+  height: auto;
+  min-height: 64px;
+}
+
+/* [공통] 제목 영역 외 1개 클래스 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 여백·간격
+ */
+.menu-tree-workspace .management-heading,
+.menu-tree-workspace .page-description {
+  margin-bottom: 0;
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.menu-tree-workspace .tree-browser-toolbar {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* [공통] 제목 영역 (42개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.menu-tree-workspace > .panel > .panel-heading {
+  align-items: flex-start;
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 글자 모양
+ */
+.menu-tree-workspace .tree-browser-toolbar h2 {
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정
+ */
+.menu-tree-workspace .tree-browser-actions {
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+/* [메뉴 관리] 요약·통계 카드 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.menu-tree-change-status {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.menu-tree-change-status[hidden] {
+  display: none; /* 숨김 */
+}
+
+/* [권한그룹 관리] 요소 스타일 (uom/auth-grp-screen.js)
+ * 역할: 기타 스타일
+ */
+.role-workspace {
+  grid-template-columns: minmax(26rem, 0.7fr) minmax(0, 1fr); /* 26rem=416px (16px 기준) */
+}
+
+/* [권한그룹 관리] 제목 영역 (uom/auth-grp-screen.js)
+ * 역할: 가로 플렉스 배치, 오른쪽 정렬, 여백·간격
+ */
+.role-heading-actions {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+}
+
+/* [권한그룹 관리] 탭 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정, 글자 모양
+ */
+.role-group-table {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  white-space: normal;
+}
+
+.role-group-table td {
+  overflow-wrap: anywhere;
+}
+
+.role-group-table th,
+.role-group-table td:nth-child(2) {
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [역할 관리 외 2개 화면] 탭 (amm/role-mgt-screen.js 외 2)
+ * 역할: 가로 플렉스 배치, 여백·간격, 색·테두리
+ */
+.role-tabs {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* [역할 관리 외 3개 화면] 탭 (amm/role-mgt-screen.js 외 3)
+ * 역할: 크기 지정, 여백·간격, 색·테두리
+ */
+.role-tabs > .button.role-tab {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-bottom: var(--tab-indicator-width) solid transparent;
+  border-radius: 0; /* 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+/* [주의] auth-grp.js·pos-mgt.js: 탭 클릭 시 aria-selected 또는 aria-pressed를 갱신한다. */
+.role-tabs > .button.role-tab:hover,
+.role-tabs > .button.role-tab:focus-visible,
+.role-tabs > .button.role-tab[aria-selected='true'],
+.role-tabs > .button.role-tab[aria-pressed='true'] {
+  color: var(--color-brand-strong);
+  background: var(--color-selected);
+}
+
+.role-tabs > .button.role-tab[aria-selected='true'],
+.role-tabs > .button.role-tab[aria-pressed='true'] {
+  border-bottom-color: var(--color-brand);
+  font-weight: 700;
+}
+
+/* [역할 관리 외 1개 화면] 탭 (amm/role-mgt-screen.js 외 1)
+ * 역할: 화면에서 숨김 처리
+ */
+/* [표준 탭] 탭 목록 (uom/pos-mgt-screen.js)
+ * 역할: 표준 탭 — 한 줄(nowrap) 배치, 높이 32px, 활성 탭 2px 브랜드 인디케이터, 배경 없음
+ * 구조: div.role-tabs.standard-tabs[role=tablist] > button.role-tab[role=tab] (선택 상태는 aria-selected)
+ */
+.role-tabs.standard-tabs {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  overflow-x: auto; /* 좁은 화면에서는 가로 스크롤 */
+}
+
+.role-tabs.standard-tabs > .button.role-tab {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  padding: 2px 6px;
+  background: transparent;
+  font-weight: 600;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.role-tabs.standard-tabs > .button.role-tab:hover,
+.role-tabs.standard-tabs > .button.role-tab:focus-visible {
+  background: transparent;
+}
+
+.role-tabs.standard-tabs > .button.role-tab[aria-selected='true'] {
+  border-bottom-color: var(--color-brand);
+  background: transparent;
+  color: var(--color-brand-strong);
+  font-weight: 800;
+}
+
+.role-tab-panel[hidden] {
+  display: none; /* 숨김 */
+}
+
+/* [직급·직책 관리] 화면 전체 레이아웃 컨테이너 (uom/pos-mgt-screen.js)
+ * 역할: 그리드 배치, 최대 너비 제한, 여백·간격
+ */
+.position-page {
+  display: grid; /* 그리드 배치 */
+  gap: 8px;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: 100rem; /* 1600px (16px 기준) - 최대 너비 제한 */
+}
+
+/* [공통] 입력 폼 외 2개 클래스 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.position-page .form-control,
+.position-page .button,
+.position-page input,
+.position-page select {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+}
+
+/* [직급·직책 관리] 상세 영역 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정
+ */
+.position-page .position-detail-grid textarea,
+.position-page textarea.form-control {
+  height: auto;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+/* [직급·직책 관리] 제목 영역 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.position-management-heading {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.position-screen-id {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+
+
+
+
+
+
+/* [직급·직책 관리] 화면 전체 레이아웃 컨테이너 외 2개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 최대 너비 제한
+ */
+.position-page input[type="date"],
+.position-modal input[type="date"],
+.position-page .form-field input[type="date"],
+.position-modal .form-field input[type="date"] {
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정, 글자 모양
+ */
+.position-search-actions .button,
+.position-usage-filters .button,
+.position-history-filters .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [직급·직책 관리] 요소 스타일 (uom/pos-mgt-screen.js)
+ * 역할: 여백·간격
+ */
+.position-workspace__split {
+  grid-template-columns: minmax(0, 1.55fr) minmax(22rem, 0.75fr); /* 22rem=352px (16px 기준) */
+  gap: 8px;
+}
+
+/* [직급·직책 관리] 제목 영역 (uom/pos-mgt-screen.js 외 1)
+ * 역할: 크기 지정, 여백·간격
+ */
+.position-list-panel > .list-panel__heading {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  gap: 8px;
+}
+
+/* [직급·직책 관리] 요약·통계 카드 외 1개 클래스 (uom/pos-mgt-screen.js 외 1)
+ * 역할: 크기 지정, 여백·간격
+ */
+.position-list-panel .list-panel__summary,
+.position-list-panel .list-panel__actions {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+/* [직급·직책 관리] 요약·통계 카드 (uom/pos-mgt-screen.js 외 1)
+ * 역할: 기타 스타일
+ */
+.position-list-panel .list-panel__summary {
+  align-items: baseline;
+}
+
+.position-list-panel .list-panel__summary h2 {
+  margin: 0;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정, 여백·간격
+ */
+.position-list-panel .list-panel__actions .button {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  padding-inline: 10px;
+}
+
+/* [직급·직책 관리] 목록 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정
+ */
+.position-list-panel,
+.position-detail-panel {
+  height: 100%;
+  min-height: 29rem; /* 464px (16px 기준) - 최소 높이 */
+}
+
+/* [직급·직책 관리] 탭 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정
+ */
+.position-list-table {
+  min-width: 34rem; /* 544px (16px 기준) - 최소 너비 */
+}
+
+.position-list-table thead th {
+  position: sticky; /* 스크롤 시 고정 */
+  top: 0;
+  z-index: 4;
+  background: var(--color-surface);
+}
+
+.position-list-table tbody td:nth-child(1),
+.position-list-table thead th:nth-child(1) {
+  position: sticky; /* 스크롤 시 고정 */
+  left: 0;
+  z-index: 3;
+  min-width: 40px;
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.position-list-table tbody td:nth-child(2),
+.position-list-table thead th:nth-child(2) {
+  position: sticky; /* 스크롤 시 고정 */
+  left: 40px;
+  z-index: 3;
+  min-width: 52px;
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.position-list-table tbody td:nth-child(3),
+.position-list-table thead th:nth-child(3) {
+  position: sticky; /* 스크롤 시 고정 */
+  left: 92px;
+  z-index: 3;
+  min-width: 112px;
+  text-align: center;
+  background: var(--color-surface);
+}
+
+.position-list-table tbody td:nth-child(4) {
+  text-align: left;
+}
+
+.position-list-table tbody td:nth-child(5),
+.position-list-table tbody td:nth-child(6),
+.position-list-table tbody td:nth-child(7) {
+  text-align: center;
+}
+
+/* [직급·직책 관리] 입력 항목 (uom/pos-mgt-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.position-selection-count {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* [직급·직책 관리] 입력 항목 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.position-selection-meta,
+.position-selection-row {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+/* [직급·직책 관리] 입력 항목 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정, 여백·간격
+ */
+.position-selection-row {
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  margin: 8px 0;
+}
+
+/* [직급·직책 관리] 건수 표시 (uom/pos-mgt-screen.js)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.position-order-change-count {
+  padding-left: 6px;
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* [조직·부서 관리 외 1개 화면] 요소 스타일 (uom/org-tree-screen.js 외 1)
+ * 역할: 색·테두리
+ */
+.position-list-table .is-inactive td {
+  color: var(--color-text-secondary);
+  background: #f2f3f5;
+}
+
+/* [직급·직책 관리] 제목 영역 (uom/pos-mgt-screen.js)
+ * 역할: 기타 스타일
+ */
+.position-detail-heading {
+  align-items: flex-start;
+}
+
+/* [직급·직책 관리] 제목 영역 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.position-detail-heading-title,
+.position-detail-modified {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+/* [직급·직책 관리] 제목 영역 (uom/pos-mgt-screen.js)
+ * 역할: 글자 모양
+ */
+.position-detail-heading-title strong {
+  font-size: 1rem; /* 16px (16px 기준) - 글자 크기 */
+}
+
+/* [직급·직책 관리] 상세 영역 (uom/pos-mgt-screen.js)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.position-detail-modified {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [직급·직책 관리] 입력 항목 (uom/pos-mgt-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.position-code-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+/* [직급·직책 관리] 입력 항목 (uom/pos-mgt-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.position-code-control {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 200px) auto;
+  gap: 6px;
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [직급·직책 관리] 상세 영역 (uom/pos-mgt-screen.js)
+ * 역할: 그리드 배치, 여백·간격
+ */
+.position-detail-form {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+
+/* [사용처 미확인] 제목 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 글자 모양
+ */
+.position-detail-title {
+  margin-bottom: var(--space-xs);
+  font-size: 1.05rem; /* 16.8px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [직급·직책 관리] 상세 영역 (uom/pos-mgt-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.position-detail-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: 6px 10px;
+}
+
+/* [공통] 입력 폼 외 1개 클래스 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.position-detail-grid .form-field,
+.position-detail-grid fieldset {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+/* [공통] 입력 폼 외 2개 클래스 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.position-detail-grid .form-field,
+.position-validity-field,
+.position-remark-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+/* [공통] 입력 폼 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 크기 지정, 여백·간격, 글자 모양
+ */
+.position-detail-grid .form-field-label,
+.position-validity-field > .form-field-label,
+.position-remark-field > .form-field-label {
+  width: 68px;
+  min-width: 68px;
+  margin: 0;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [직급·직책 관리] 입력 항목 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.position-validity-controls {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+}
+
+.position-validity-controls input[type='date'] {
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+/* [직급·직책 관리] 입력 항목 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.position-system-field,
+.position-use-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* [직급·직책 관리] 요소 스타일 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.position-system-options,
+.position-use-options {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+/* [직급·직책 관리] 요소 스타일 외 4개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.position-hr-note,
+.position-usage-summary,
+.position-usage-warning,
+.position-suspend-summary,
+.position-result-modal {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* [직급·직책 관리] 요약·통계 카드 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.position-usage-summary {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [직급·직책 관리] 작업 버튼 영역 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.position-detail-actions {
+  position: sticky; /* 스크롤 시 고정 */
+  bottom: 0;
+  z-index: 5;
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 3.5rem; /* 56px (16px 기준) - 최소 높이 */
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 4%);
+}
+
+/* [직급·직책 관리] 작업 버튼 영역 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 여백·간격
+ */
+.position-detail-actions__main {
+  display: flex; /* 플렉스 배치 */
+  gap: var(--space-sm);
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정, 색·테두리, 글자 모양
+ */
+.position-detail-actions__main .button:last-child {
+  min-width: 88px;
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-weight: 700;
+}
+
+/* [직급·직책 관리] 팝업 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정
+ */
+.position-modal {
+  width: min(110rem, 94vw); /* 110rem=1760px (16px 기준) - 너비 */
+  max-height: 92vh;
+}
+
+/* [직급·직책 관리] 팝업 외 3개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 그리드 배치, 여백·간격
+ */
+.position-usage-modal,
+.position-history-modal,
+.position-suspend-summary,
+.position-result-modal {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+}
+
+/* [직급·직책 관리] 조회 조건 영역 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 3열 그리드 배치
+ */
+.position-usage-filters,
+.position-history-filters {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(3, minmax(9rem, 1fr)) auto auto; /* 9rem=144px (16px 기준) */
+  align-items: end;
+}
+
+/* [직급·직책 관리] 조회 조건 영역 (uom/pos-mgt-screen.js)
+ * 역할: 기타 스타일
+ */
+.position-history-filters {
+  grid-template-columns: repeat(3, minmax(9rem, 1fr)) auto; /* 9rem=144px (16px 기준) */
+}
+
+/* [직급·직책 관리] 요소 스타일 (uom/pos-mgt-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.position-current-only {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  min-height: 2.25rem; /* 36px (16px 기준) - 최소 높이 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [직급·직책 관리] 탭 외 1개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정, 넘침 처리
+ */
+.position-usage-table,
+.position-history-modal body,
+.position-history-modal,
+.position-history-modal > div {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow-x: auto; /* 넘치면 스크롤 */
+}
+
+/* [직급·직책 관리] 요소 스타일 외 2개 클래스 (uom/pos-mgt-screen.js)
+ * 역할: 크기 지정
+ */
+.position-usage-grid,
+.position-history-table,
+.position-result-table {
+  min-width: 46rem; /* 736px (16px 기준) - 최소 너비 */
+}
+
+@media (width <= 70rem) {  /* [직급·직책 관리] 요소 스타일 (uom/pos-mgt-screen.js)
+   * 역할: 기타 스타일
+   */
+  .position-workspace__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [직급·직책 관리] 목록 외 1개 클래스 (uom/pos-mgt-screen.js)
+   * 역할: 크기 지정
+   */
+  .position-list-panel,
+  .position-detail-panel {
+    min-height: auto;
+  }
+}
+
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  /* [직급·직책 관리] 제목 영역 외 2개 클래스 (uom/pos-mgt-screen.js)
+   * 역할: 기타 스타일
+   */
+  .position-management-heading,
+  .position-detail-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 크기 지정, 여백·간격
+   */
+  .position-screen-id {
+    width: 100%; /* 부모 너비에 맞춤 */
+    margin-left: 0;
+  }
+
+  /* [직급·직책 관리] 탭 외 4개 클래스 (uom/pos-mgt-screen.js)
+   * 역할: 기타 스타일
+   */
+  .position-search-grid,
+  .position-detail-grid,
+  .position-usage-filters,
+  .position-history-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [직급·직책 관리] 조회 조건 영역 외 1개 클래스 (uom/pos-mgt-screen.js)
+   * 역할: 크기 지정
+   */
+  .position-search-actions,
+  .position-detail-actions__main {
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+
+  /* [직급·직책 관리] 작업 버튼 영역 (uom/pos-mgt-screen.js)
+   * 역할: 그리드 배치
+   */
+  .position-detail-actions__main {
+    display: grid; /* 그리드 배치 */
+  }
+
+  /* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 크기 지정
+   */
+  .position-detail-actions__main .button {
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+
+  /* [직급·직책 관리] 탭 (uom/pos-mgt-screen.js)
+   * 역할: 크기 지정
+   */
+  .position-list-table {
+    min-width: 32rem; /* 512px (16px 기준) - 최소 너비 */
+  }
+}
+
+/* [공통 컴포넌트] 화면 전체 레이아웃 컨테이너 (컴포넌트 core/layout.js)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.page-help-button {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  margin-left: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+  font-size: inherit;
+  vertical-align: middle;
+}
+
+.page-help-button::before { margin-right: var(--space-xs); content: '?'; font-weight: 700; }
+
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  /* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .position-workspace__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+
+}
+
+/* 90rem 이하: 권한 탭의 상세 폼을 단일 열로 전환한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 90rem) { /* 90rem=1440px (16px 기준) */
+  /* [공통] 상세 영역 (21개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .role-tab-panel .detail-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* [권한그룹 관리] 조회 조건 영역 (uom/auth-grp-screen.js)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 여백·간격
+ */
+.role-menu-filters {
+  display: flex; /* 플렉스 배치 */
+  align-items: end;
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.role-menu-filters .form-field {
+  flex: 1 1 18rem; /* 1 1 288px (16px 기준) */
+}
+
+/* [사용처 미확인] 상세 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+.wide-detail-workspace {
+  grid-template-columns: minmax(25rem, 0.8fr) minmax(45rem, 1.7fr); /* 25rem=400px, 45rem=720px (16px 기준) */
+}
+
+/* [공통] 작업 버튼 영역 (22개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬
+ */
+.toolbar-group {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+}
+
+/* [code-mgt 외 2개 화면] 영역 패널 (cim/code-mgt-screen.js 외 2)
+ * 역할: 여백·간격
+ */
+.section-gap {
+  margin-top: var(--space-md);
+}
+
+/* [code-mgt] 입력 항목 (cim/code-mgt-screen.js)
+ * 역할: 크기 지정, 여백·간격, 글자 모양
+ */
+.sort-control {
+  width: 4.5rem; /* 72px (16px 기준) - 너비 */
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs);
+  text-align: center;
+}
+
+/* [공통] 버튼·링크 (9개 파일: 화면 apr/req-sub-screen.js, 화면 cmn/brd-post-screen.js 외)
+ * 역할: 색·테두리
+ */
+.danger-link {
+  color: var(--color-error);
+}
+
+/* UI설명: 공통 등록·수정 모달.
+ * 사용처: shared/components/ui/modal.js 및 업무 화면의 모달 DOM.
+ * 직접 사용 확인 클래스: modal, modal-header, modal-close, modal-body, modal-actions.
+ */
+/* [공통] 팝업 (50개 파일: 화면 features/developer/developer-service.js, 화면 amm/map-grp-screen.js 외)
+ * 역할: 크기 지정, 여백·간격, 색·테두리
+ */
+.modal {
+  width: min(44rem, calc(100% - 2rem)); /* 양옆 1rem을 남겨 모달이 화면 밖으로 넘치지 않게 한다. */
+  max-height: calc(100dvh - 2rem); /* 위아래 1rem을 남겨 작은 화면에서도 모달을 표시한다. */
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-control) * 2); /* 입력 컨트롤보다 모달의 모서리를 크게 구분한다. */
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 4rem rgb(31 41 55 / 24%);
+}
+
+.modal::backdrop {
+  background: rgb(15 23 42 / 48%);
+}
+
+/* [갤러리 외 1개 화면] 제목 영역 (cdv/gallery-screen.js 외 2)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.modal-header {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+/* [공통] 팝업 (7개 파일: 화면 apr/box-wait-screen.js, 화면 myw/todo-cal-screen.js 외)
+ * 역할: 색·테두리
+ */
+.modal-close {
+  color: var(--color-text-secondary);
+}
+
+/* [공통] 팝업 (8개 파일: 화면 cdv/gallery-screen.js, 화면 doc/shr-mgt-screen.js 외)
+ * 역할: 넘침 처리, 여백·간격
+ */
+.modal-body {
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* [조직·부서 관리] 팝업 (uom/org-tree-screen.js)
+ * 역할: 크기 지정
+ */
+.modal.organization-selector-modal {
+  width: min(110ch, calc(100% - 2rem)); /* 2rem=32px (16px 기준) - 너비 */
+}
+
+/* [조직·부서 관리] 팝업 외 1개 클래스 (uom/org-tree-screen.js)
+ * 역할: 최대 너비 제한
+ */
+.modal.organization-parent-modal,
+.modal.organization-head-modal {
+  width: min(110ch, calc(100% - 2rem)); /* 2rem=32px (16px 기준) - 너비 */
+  max-width: 110ch;
+}
+
+/* [조직·부서 관리] 팝업 (uom/org-tree-screen.js)
+ * 역할: 최대 너비 제한
+ */
+.modal.organization-confirm-modal {
+  width: min(110ch, calc(100% - 2rem)); /* 2rem=32px (16px 기준) - 너비 */
+  max-width: 110ch;
+}
+
+/* [조직·부서 관리] 팝업 외 1개 클래스 (uom/org-tree-screen.js)
+ * 역할: 그리드 배치, 여백·간격
+ */
+.organization-selector-modal-body,
+.organization-confirm {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+}
+
+/* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+ * 역할: 여백·간격
+ */
+.organization-confirm p {
+  margin: 0;
+}
+
+/* [조직·부서 관리] 요약·통계 카드 (uom/org-tree-screen.js)
+ * 역할: 3열 그리드 배치, 여백·간격, 색·테두리
+ */
+.organization-confirm-stats {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3열 그리드 */
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface-muted);
+}
+
+/* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.organization-confirm-warning {
+  color: var(--color-error);
+  line-height: 1.6;
+}
+
+/* [조직·부서 관리] 조회 조건 영역 (uom/org-tree-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.organization-popup-search {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 20px;
+  row-gap: 10px;
+}
+
+/* [조직·부서 관리] 팝업 (uom/org-tree-screen.js)
+ * 역할: 1열 그리드 배치, 여백·간격, 색·테두리
+ */
+.organization-popup-note {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* [조직·부서 관리] 팝업 (uom/org-tree-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.organization-popup-note-text {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [조직·부서 관리] 트리 (uom/org-tree-screen.js)
+ * 역할: 넘침 처리, 여백·간격, 색·테두리
+ */
+.organization-parent-tree {
+  max-height: 26rem; /* 416px (16px 기준) - 최대 높이 */
+  overflow: auto; /* 넘치면 스크롤 */
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.organization-parent-tree button {
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+ * 역할: 색·테두리
+ */
+.organization-disabled-choice {
+  color: var(--color-text-secondary);
+  opacity: 0.75;
+}
+
+/* [조직·부서 관리] 팝업 (uom/org-tree-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격, 색·테두리
+ */
+.organization-popup-footer {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [조직·부서 관리] 작업 버튼 영역 (uom/org-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.organization-popup-footer .organization-modal-actions {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* [조직·부서 관리] 조회 조건 영역 (uom/org-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.organization-head-search {
+  grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1.4fr) auto auto; /* 10rem=160px (16px 기준) */
+  align-items: end;
+}
+
+/* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+ * 역할: 글자 모양
+ */
+.organization-head-target {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+/* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.organization-head-concurrent {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [공통] 표 (19개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 최대 너비 제한, 넘침 처리
+ */
+.organization-head-modal .table-scroll {
+  max-width: 100%;
+  overflow-x: auto; /* 넘치면 스크롤 */
+}
+
+/* [공통] 탭 (16개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 cim/cal-mgt-screen.js 외)
+ * 역할: 크기 지정
+ */
+.organization-head-modal .simple-table {
+  min-width: 58rem; /* 928px (16px 기준) - 최소 너비 */
+}
+
+/* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.organization-suspend-reason {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-sm);
+}
+
+/* [조직·부서 관리] 건수 표시 (uom/org-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.organization-reason-count {
+  padding-bottom: 0.4rem; /* 6.4px (16px 기준) - 안쪽 여백 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [조직·부서 관리] 작업 버튼 영역 (uom/org-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 오른쪽 정렬, 세로 중앙 정렬
+ */
+.organization-modal-actions {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [공통] 팝업 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 그리드 배치, 여백·간격
+ */
+.modal-form {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+}
+
+/* [공통] 작업 버튼 영역 (19개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격, 색·테두리
+ */
+.modal-actions {
+  flex-wrap: wrap;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [메뉴 관리 외 2개 화면] 입력 항목 (amm/menu-tree-screen.js 외 2)
+ * 역할: 크기 지정, 색·테두리, 글자 모양
+ */
+.field-error {
+  min-height: 1.2em;
+  color: var(--color-error);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+/* UI설명: 트리 항목의 탐색·선택 및 계층 표시.
+ * 사용처: menu-tree.js > 메뉴 트리.
+ * 직접 사용 확인 클래스: tree-browser-toolbar, tree-browser-content, tree-column-header,
+ * tree-root, tree-list, tree-row, tree-node, tree-toggle, tree-id, tree-icon, tree-branch.
+ */
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격
+ */
+.tree-browser-toolbar {
+  margin-bottom: var(--space-md);
+  gap: 8px;
+}
+
+.tree-browser-toolbar h2 {
+  margin: 0;
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.tree-browser-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  flex-direction: column;
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정, 넘침 처리, 여백·간격
+ */
+.tree-browser-content {
+  min-height: 28rem; /* 448px (16px 기준) - 최소 높이 */
+  overflow: auto; /* 넘치면 스크롤 */
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [메뉴 관리] 상태 표시 외 1개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.menu-type-badge,
+.menu-state-badge {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [메뉴 관리] 요소 스타일 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리
+ */
+.menu-state-badge.is-hidden {
+  color: var(--color-text-secondary);
+}
+
+/* [메뉴 관리 외 2개 화면] 요소 스타일 (amm/menu-tree-screen.js 외 2)
+ * 역할: 색·테두리, 글자 모양
+ */
+.menu-state-badge.is-unused {
+  color: var(--color-danger);
+  text-decoration: line-through;
+}
+
+/* [메뉴 관리] 요약·통계 카드 외 1개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.menu-detail-summary,
+.menu-help-content {
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+
+
+
+/* [메뉴 관리] 입력 폼 외 1개 클래스 (amm/menu-tree-screen.js 외 1)
+ * 역할: 화면에서 숨김 처리
+ */
+.menu-detail-form .form-field-hint + .field-error {
+  display: none; /* 숨김 */
+}
+
+/* [메뉴 관리 외 2개 화면] 입력 항목 (amm/menu-tree-screen.js 외 2)
+ * 역할: 화면에서 숨김 처리
+ */
+.menu-detail-form .field-error:empty {
+  display: none; /* 숨김 */
+}
+
+/* [메뉴 관리] 입력 항목 (amm/menu-tree-screen.js)
+ * 역할: 3열 그리드 배치, 크기 지정, 여백·간격
+ */
+.menu-inline-control {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+/* [메뉴 관리] 요소 스타일 외 1개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.menu-program-grid,
+.menu-state-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: 6px 10px;
+}
+
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.menu-program-grid .form-field:first-child,
+.menu-program-grid .form-field:nth-child(2) {
+  grid-column: 1 / -1;
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.menu-support-buttons {
+  display: inline-flex;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  align-items: center; /* 세로 중앙 정렬 */
+  color: var(--color-text-secondary);
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.menu-detail-actions {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.menu-detail-actions-left > span {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [메뉴 관리] 작업 버튼 영역 외 1개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.tree-browser-actions,
+.tree-action-group {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.tree-add-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+}
+
+/* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.tree-sort-actions {
+  justify-content: flex-start;
+}
+
+/* [메뉴 관리] 안내 문구 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.menu-help-content h3 {
+  margin: 1rem 0 0.35rem; /* 16px 0 5.6px (16px 기준) - 바깥 여백 */
+  color: var(--color-text-primary);
+}
+
+.menu-help-content ol {
+  margin: 0.25rem 0 0; /* 4px 0 0 (16px 기준) - 바깥 여백 */
+  padding-left: 1.25rem; /* 20px (16px 기준) - 안쪽 여백 */
+}
+
+/* [메뉴 관리] 하단 영역 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.menu-tree-footer-tools {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+/* [메뉴 관리] 요약·통계 카드 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.menu-cache-status {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [메뉴 관리] 제목 영역 외 2개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 2열 그리드 배치, 크기 지정, 여백·간격
+ */
+.tree-column-header,
+.tree-root,
+.tree-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 5rem minmax(16rem, 1fr); /* 5rem=80px, 16rem=256px (16px 기준) */
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 20rem; /* 320px (16px 기준) - 최소 너비 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+  padding: 0.5rem var(--space-sm); /* 0.5rem=8px (16px 기준) - 안쪽 여백 */
+  text-align: left;
+}
+
+/* [메뉴 관리] 제목 영역 (amm/menu-tree-screen.js)
+ * 역할: 스크롤 시 고정, 색·테두리, 글자 모양
+ */
+.tree-column-header {
+  position: sticky; /* 스크롤 시 고정 */
+  top: calc(-1 * var(--space-sm));
+  z-index: 1;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+.tree-column-header span:first-child {
+  padding-left: 0.25rem; /* 4px (16px 기준) - 안쪽 여백 */
+}
+
+/* [메뉴 관리] 트리 외 2개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리
+ */
+.tree-root,
+.tree-node,
+.tree-toggle {
+  border: 1px solid transparent;
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.tree-root {
+  margin-bottom: var(--space-xs);
+  border-bottom-color: var(--color-border);
+  font-weight: 700;
+}
+
+/* [주의] menu-tree.js: 메뉴 선택 시 is-selected를 렌더링한다. */
+/* [메뉴 관리] 트리 외 2개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리
+ */
+.tree-node:hover,
+.tree-toggle:hover,
+.tree-row.is-selected,
+.tree-row.is-selected .tree-node,
+.tree-root.is-selected {
+  border-color: #c9d9f0;
+  color: var(--color-brand);
+  background: var(--color-selected);
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.tree-name-cell {
+  display: flex; /* 플렉스 배치 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  padding-left: calc(var(--tree-depth, 0) * 0.8rem); /* 0.8rem=12.8px (16px 기준) - 안쪽 여백 */
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정, 여백·간격, 색·테두리
+ */
+.tree-node {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  padding: var(--space-xs);
+  border-color: transparent;
+  text-align: left;
+  white-space: normal;
+  word-break: keep-all; /* 한글 단어 단위 줄바꿈 */
+}
+
+/* [메뉴 관리] 트리 외 1개 클래스 (amm/menu-tree-screen.js)
+ * 역할: 그리드 배치, 크기 지정, 여백·간격
+ */
+.tree-toggle,
+.tree-toggle-spacer {
+  display: inline-grid;
+  width: 1.15rem; /* 18.4px (16px 기준) - 너비 */
+  height: 1.15rem; /* 18.4px (16px 기준) - 높이 */
+  flex: 0 0 1.15rem; /* 0 0 18.4px (16px 기준) */
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.2rem; /* 3.2px (16px 기준) - 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.tree-toggle-spacer {
+  visibility: hidden;
+}
+
+/* [메뉴 관리] 목록 (amm/menu-tree-screen.js)
+ * 역할: 여백·간격
+ */
+.tree-list,
+.tree-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리
+ */
+.tree-row {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tree-list > li:last-child > .tree-row {
+  border-bottom: 0;
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 그리드 배치, 크기 지정
+ */
+.tree-icon {
+  position: relative; /* 자식 absolute 의 기준 위치 */
+  display: inline-grid;
+  width: 1rem; /* 16px (16px 기준) - 너비 */
+  height: 1rem; /* 16px (16px 기준) - 높이 */
+  flex: 0 0 1rem; /* 0 0 16px (16px 기준) */
+  place-items: center;
+}
+
+/* [메뉴 관리 외 1개 화면] 요소 스타일 (amm/menu-tree-screen.js 외 1)
+ * 역할: 크기 지정, 색·테두리
+ */
+.tree-icon.is-folder::before {
+  content: '';
+  width: 0.9rem; /* 14.4px (16px 기준) - 너비 */
+  height: 0.62rem; /* 9.92px (16px 기준) - 높이 */
+  border: 1px solid #b7791f;
+  border-radius: 0.15rem; /* 2.4px (16px 기준) - 모서리 둥글게 */
+  background: #fce7ab;
+  clip-path: polygon(0 22%, 40% 22%, 52% 42%, 100% 42%, 100% 100%, 0 100%);
+}
+
+/* [메뉴 관리] 요소 스타일 (amm/menu-tree-screen.js)
+ * 역할: 색·테두리
+ */
+.tree-icon.is-folder.is-open::before {
+  background: #f8d77f;
+}
+
+/* [메뉴 관리] 요소 스타일 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정, 색·테두리
+ */
+.tree-icon.is-file::before {
+  content: '';
+  width: 0.66rem; /* 10.56px (16px 기준) - 너비 */
+  height: 0.84rem; /* 13.44px (16px 기준) - 높이 */
+  border: 1px solid #94a3b8;
+  border-radius: 0.12rem; /* 1.92px (16px 기준) - 모서리 둥글게 */
+  background: linear-gradient(to bottom, #fff 0 58%, #e8edf3 58% 100%);
+}
+
+.tree-icon.is-file::after {
+  position: absolute;
+  bottom: 0.28rem; /* 4.48px (16px 기준) - 아래쪽 위치 */
+  width: 0.34rem; /* 5.44px (16px 기준) - 너비 */
+  border-top: 1px solid #94a3b8;
+  content: '';
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정, 넘침 처리, 색·테두리
+ */
+.tree-id {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis; /* 말줄임표(...) 처리 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정, 넘침 처리, 글자 모양
+ */
+.tree-name {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  flex: 1 1 auto;
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  text-overflow: ellipsis; /* 말줄임표(...) 처리 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+ * 역할: 크기 지정
+ */
+.tree-branch {
+  position: relative; /* 자식 absolute 의 기준 위치 */
+  width: 0.8rem; /* 12.8px (16px 기준) - 너비 */
+  height: 1.2rem; /* 19.2px (16px 기준) - 높이 */
+  flex: 0 0 0.8rem; /* 0 0 12.8px (16px 기준) */
+}
+
+.tree-branch::before,
+.tree-branch::after {
+  position: absolute;
+  content: '';
+}
+
+.tree-branch::before {
+  top: -0.5rem; /* -8px (16px 기준) - 위쪽 위치 */
+  bottom: -0.5rem; /* -8px (16px 기준) - 아래쪽 위치 */
+  left: 0.35rem; /* 5.6px (16px 기준) - 왼쪽 위치 */
+  border-left: 1px solid var(--color-border);
+}
+
+.tree-branch::after {
+  top: 50%;
+  left: 0.35rem; /* 5.6px (16px 기준) - 왼쪽 위치 */
+  width: 0.4rem; /* 6.4px (16px 기준) - 너비 */
+  border-top: 1px solid var(--color-border);
+}
+
+/* [메뉴 관리] 요소 스타일 (amm/menu-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.tree-branch.is-last::before {
+  bottom: 50%;
+}
+
+/* 공통 상세 폼: 라벨/설명/필드, 선택형 값, 메타데이터와 하단 작업. */
+/* [공통] 상세 영역 (21개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.detail-form-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  column-gap: 20px;
+  row-gap: 8px;
+}
+
+/* UI설명 : 폼 레이블과 입력 항목을 같은 행에 배치하고 안내는 입력 항목 아래에 표시한다.
+ * 사용처: 사용자 등록·수정, 사용자·권한그룹·공통코드 검색, 메뉴 상세 및 공통코드 편집.
+ * 직접 사용 확인 클래스: .form-field, .detail-form-grid, .user-form-field.
+ */
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 2열 그리드 배치, 크기 지정, 여백·간격
+ */
+.form-field {
+  display: grid; /* 레이블과 입력 항목을 두 열로 나눈다. */
+  grid-template-columns: 100px minmax(0, 1fr); /* 상세 폼 기본 레이블 폭을 100px로 맞춘다. */
+  align-items: center; /* 서로 높이가 다른 레이블과 입력 항목의 가운데를 맞춘다. */
+  min-width: 0; /* 좁은 화면에서 그리드가 부모 너비를 넘지 않도록 한다. */
+  column-gap: 8px;
+  row-gap: 8px;
+}
+
+.form-field > :not(:first-child) {
+  grid-column: 2; /* 오류와 도움말도 입력 항목 아래에 놓는다. */
+}
+
+/* [공통] 입력 폼 외 1개 클래스 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리, 글자 모양
+ */
+.form-field-label,
+.form-field > label,
+.form-field > legend {
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [주의] form-field.js·user-form.js·auth-grp.js·menu-tree.js: 필수 입력 렌더링 시 is-required를 부여한다. */
+/* [공통] 입력 폼 외 1개 클래스 (16개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 여백·간격, 색·테두리
+ */
+.form-field.is-required .form-field-label::after,
+.form-field.is-required > label::after {
+  margin-left: 0.25rem; /* 4px (16px 기준) - 바깥 여백 */
+  color: var(--color-error);
+  content: '*';
+}
+
+/* [공통] 입력 폼 외 1개 클래스 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.form-field .form-control,
+.form-field-value {
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+/* [메뉴 관리 외 1개 화면] 입력 폼 (amm/menu-tree-screen.js 외 2)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.form-field-value {
+  display: flex; /* 플렉스 배치 */
+  min-height: 2.5rem; /* 40px (16px 기준) - 최소 높이 */
+  align-items: center; /* 세로 중앙 정렬 */
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+/* [메뉴 관리] 입력 폼 (amm/menu-tree-screen.js 외 1)
+ * 역할: 색·테두리, 글자 모양
+ */
+.form-field-hint {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+/* [메뉴 관리] 입력 폼 (amm/menu-tree-screen.js)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.form-radio-group {
+  display: flex; /* 플렉스 배치 */
+  min-height: 2.5rem; /* 40px (16px 기준) - 최소 높이 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* [메뉴 관리 외 4개 화면] 입력 폼 (amm/menu-tree-screen.js 외 4)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.form-radio {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+
+/* [사용처 미확인] 입력 폼 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 색·테두리
+ */
+.form-divider {
+  margin: var(--space-lg) 0 var(--space-md);
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* [사용처 미확인] 목록 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.form-metadata-list {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: var(--space-md);
+}
+
+/* [사용처 미확인] 목록 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 가로 플렉스 배치, 크기 지정, 여백·간격
+ */
+.form-metadata-item {
+  display: flex; /* 플렉스 배치 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [사용처 미확인] 입력 폼 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리, 글자 모양
+ */
+.form-metadata-label {
+  color: var(--color-text-primary);
+  font-weight: 700;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [사용처 미확인] 입력 폼 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 크기 지정
+ */
+.form-metadata-value {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow-wrap: anywhere;
+}
+
+/* [행사·이벤트 외 2개 화면] 작업 버튼 영역 (cdv/event-screen.js 외 2)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.form-actions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [공통] 작업 버튼 영역 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.form-actions-end {
+  flex-wrap: wrap;
+}
+
+/* [공통] 요소 스타일 (63개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정, 여백·간격, 색·테두리
+ */
+.feedback {
+  min-height: 1.5rem; /* 24px (16px 기준) - 최소 높이 */
+  margin-top: var(--space-sm);
+  color: var(--color-text-secondary);
+}
+
+.feedback:empty {
+  display: none; /* 숨김 */
+}
+
+/* [주의] menu-tree.js·auth-grp.js·code-mgt.js·pos-mgt.js: 오류 안내 시 is-error를 갱신한다. */
+/* [공통] 요소 스타일 (10개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리
+ */
+.feedback.is-error {
+  color: var(--color-error);
+}
+
+/* UI설명: 관리 화면의 검색·도구·표 및 편집 폼.
+ * 사용처: auth-grp.js, code-mgt.js, pos-mgt.js.
+ * 직접 사용 확인 클래스: feedback-banner, search-box, search-grid, search-actions,
+ * toolbar, table-frame, compact-table, pagination, bordered-form.
+ */
+/* [code-mgt 외 2개 화면] 요소 스타일 (cim/code-mgt-screen.js 외 3)
+ * 역할: 여백·간격, 색·테두리
+ */
+.feedback-banner {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-brand);
+  background: var(--color-selected);
+}
+
+.feedback-banner[hidden] {
+  display: none; /* 숨김 */
+}
+
+/* [주의] auth-grp.js·code-mgt.js·pos-mgt.js: 실패 안내 시 is-error를 토글한다. */
+/* [공통] 요소 스타일 (10개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리
+ */
+.feedback-banner.is-error {
+  color: var(--color-error);
+  background: #fff0ef;
+}
+
+/* [사용처 미확인] 조회 조건 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 2열 그리드 배치, 여백·간격
+ */
+.compact-search {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+/* [공통] 조회 조건 영역 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격, 색·테두리
+ */
+.search-box {
+  margin-bottom: var(--space-md);
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-search-bg);
+}
+
+/* [공통] 조회 조건 영역 외 1개 클래스 (26개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 여백·간격, 글자 모양
+ */
+.search-box h3,
+.section-title {
+  margin: 0 0 var(--space-sm);
+  font-size: 0.9375rem; /* 15px (16px 기준) - 글자 크기 */
+}
+
+/* [공통] 조회 조건 영역 (10개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 4열 그리드 배치, 여백·간격
+ */
+.search-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4열 그리드 */
+  align-items: center; /* 세로 중앙 정렬 */
+  column-gap: 20px;
+  row-gap: 10px;
+}
+
+/* [권한그룹 관리] 조회 조건 영역 (uom/auth-grp-screen.js)
+ * 역할: 기타 스타일
+ */
+.role-search-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+}
+
+/* [공통] 조회 조건 영역 (25개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.search-actions {
+  flex-wrap: wrap;
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정
+ */
+.search-actions .button,
+.users-form-actions .button {
+  min-width: 5.5rem; /* 88px (16px 기준) - 최소 너비 */
+}
+
+/* 검색 조건이 홀수인 권한그룹 화면은 마지막 조건과 버튼을 같은 행에 둔다. */
+/* [공통] 조회 조건 영역 (25개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.role-search-grid .search-actions {
+  grid-column: 2;
+}
+
+/* [공통] 작업 버튼 영역 (10개 파일: 화면 amm/menu-tree-screen.js, 화면 apr/box-done-screen.js 외)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.toolbar {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+
+/* [공통] 버튼·링크 (21개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 색·테두리
+ */
+.button-danger:hover {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+/* [공통] 표 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 cim/cal-mgt-screen.js 외)
+ * 역할: 최대 너비 제한, 색·테두리
+ */
+.table-frame {
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+/* [공통] 목록 (16개 파일: 화면 amm/map-grp-screen.js, 화면 cdv/addr-screen.js 외)
+ * 역할: 가로 플렉스 배치, 양 끝 정렬, 세로 중앙 정렬
+ */
+.list-footer {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+/* [공통] 페이지 이동 (10개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 가로 플렉스 배치, 가운데 정렬, 여백·간격
+ */
+.pagination {
+  display: flex; /* 플렉스 배치 */
+  gap: var(--space-xs);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기 지정, 여백·간격
+ */
+.pagination .button {
+  min-width: 2.25rem; /* 36px (16px 기준) - 최소 너비 */
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs) var(--space-sm);
+}
+
+/* [공통] 탭 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 cim/cal-mgt-screen.js 외)
+ * 역할: 크기 지정, 글자 모양
+ */
+.compact-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+.compact-table th,
+.compact-table td {
+  height: 36px;
+  padding: 4px 8px;
+}
+
+/* [주의] auth-grp.js·code-mgt.js: 선택한 행에 is-selected를 렌더링한다. */
+/* [공통] 입력 항목 (13개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리
+ */
+.compact-table tbody tr.is-selected {
+  background: var(--color-selected);
+}
+
+/* [공통 컴포넌트] 요소 스타일 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 글자 모양
+ */
+.simple-table th.align-left,
+.simple-table td.align-left { text-align: left; }
+
+/* [공통 컴포넌트] 요소 스타일 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 글자 모양
+ */
+.simple-table th.align-center,
+.simple-table td.align-center { text-align: center; }
+
+/* [공통 컴포넌트] 요소 스타일 (컴포넌트 components/kit/screen-kit.js)
+ * 역할: 글자 모양
+ */
+.simple-table th.align-right,
+.simple-table td.align-right { text-align: right; }
+
+/* [공통] 탭 외 2개 클래스 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 cim/cal-mgt-screen.js 외)
+ * 역할: 크기 지정
+ */
+.compact-table input,
+.selection-label input,
+.form-radio input {
+  width: 1rem; /* 16px (16px 기준) - 너비 */
+  height: 1rem; /* 16px (16px 기준) - 높이 */
+  accent-color: var(--color-brand);
+}
+
+/* [권한그룹 관리] 입력 폼 (uom/auth-grp-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.bordered-form {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [권한그룹 관리] 입력 폼 외 1개 클래스 (uom/auth-grp-screen.js)
+ * 역할: 기타 스타일
+ */
+.bordered-form h3,
+.grid-full {
+  grid-column: 1 / -1;
+}
+
+/* [권한그룹 관리] 입력 폼 (uom/auth-grp-screen.js)
+ * 역할: 여백·간격, 글자 모양
+ */
+.bordered-form h3 {
+  margin: 0;
+  font-size: 1rem; /* 16px (16px 기준) - 글자 크기 */
+}
+
+/* UI설명 : 라디오 그룹의 제목과 선택지를 같은 행에 배치한다.
+ * 사용처: 권한그룹 상세 및 공통코드 등록·수정.
+ * 직접 사용 확인 클래스: .form-radio-field, .form-radio.
+ */
+/* [code-mgt 외 1개 화면] 입력 폼 (cim/code-mgt-screen.js 외 1)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 크기 지정
+ */
+.form-radio-field {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-md);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-radio-field legend {
+  float: left; /* fieldset 제목을 선택지 왼쪽에 둔다. */
+  width: 7.5rem; /* 다른 공통 폼의 레이블 열 너비와 맞춘다. */
+  margin-right: var(--space-sm); /* 제목과 첫 번째 선택지 사이에 간격을 둔다. */
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* [공통] 작업 버튼 영역 (7개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.bordered-form > .form-actions-end {
+  align-items: end;
+  justify-content: end;
+}
+
+/* [code-mgt 외 1개 화면] 요약·통계 카드 (cim/code-mgt-screen.js 외 1)
+ * 역할: 여백·간격, 글자 모양
+ */
+.selected-summary {
+  margin: 0 0 var(--space-md);
+  font-weight: 700;
+}
+
+/* [code-mgt 외 1개 화면] 요약·통계 카드 (cim/code-mgt-screen.js 외 1)
+ * 역할: 여백·간격, 색·테두리
+ */
+.group-summary {
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* [공통] 요약·통계 카드 (13개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+ * 역할: 여백·간격
+ */
+.group-summary .status-badge {
+  margin-left: auto;
+}
+
+/* [code-mgt 외 1개 화면] 요약·통계 카드 (cim/code-mgt-screen.js 외 1)
+ * 역할: 크기 지정
+ */
+.group-summary strong {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow-wrap: anywhere;
+}
+
+/* [사용처 미확인] 요소 스타일 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+.identity-code,
+.identity-name {
+  display: block;
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리
+ */
+.identity-code {
+  color: var(--color-text-primary);
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.identity-name {
+  margin-top: 0.1rem; /* 1.6px (16px 기준) - 바깥 여백 */
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [주의] auth-grp.js·code-mgt.js: 사용 중지 데이터에 is-unused를 렌더링한다. */
+/* [메뉴 관리 외 2개 화면] 요소 스타일 (amm/menu-tree-screen.js 외 2)
+ * 역할: 색·테두리
+ */
+.status-badge.is-unused {
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+/* [메뉴 관리 외 1개 화면] 요약·통계 카드 (amm/menu-tree-screen.js 외 1)
+ * 역할: 색·테두리, 글자 모양
+ */
+.change-status {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* [주의] auth-grp.js·menu-tree.js: 편집 내용이 변경되면 is-dirty를 표시한다. */
+/* [메뉴 관리 외 1개 화면] 요소 스타일 (amm/menu-tree-screen.js 외 1)
+ * 역할: 색·테두리, 글자 모양
+ */
+.change-status.is-dirty {
+  color: var(--color-notice-text);
+  font-weight: 700;
+}
+
+/* 인라인 폼 필드(Block): 공통 폼에 아래 여백을 추가한다.
+ * 사용처: 사용자 관리 검색 조건, 역할 관리 상세의 데이터 접근 범위.
+ * 직접 사용 확인 클래스: .inline-field.
+ */
+/* [권한그룹 관리] 입력 항목 (uom/auth-grp-screen.js)
+ * 역할: 여백·간격
+ */
+.inline-field {
+  margin-bottom: var(--space-md); /* 인라인 필드 다음 요소와 간격을 둔다. */
+}
+
+/* 인라인 입력 컨트롤(Element): 필드가 과도하게 넓어지지 않도록 제한한다.
+ * 사용처: .inline-field 안의 사용자 검색·역할 상세 선택 컨트롤.
+ */
+/* [권한그룹 관리] 입력 항목 (uom/auth-grp-screen.js)
+ * 역할: 최대 너비 제한
+ */
+.inline-control {
+  max-width: 24rem; /* 384px (16px 기준) - 최대 너비 제한 */
+}
+
+/* [결재 현황 외 2개 화면] 입력 항목 (apr/box-done-screen.js 외 2)
+ * 역할: 가로 플렉스 배치, 세로 중앙 정렬, 여백·간격
+ */
+.selection-label {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+  font-weight: 700;
+}
+
+/* [권한그룹 관리] 탭 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정
+ */
+.permission-table {
+  min-width: 33rem; /* 528px (16px 기준) - 최소 너비 */
+  table-layout: fixed;
+}
+
+/* [권한그룹 관리] 탭 외 1개 클래스 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정, 글자 모양
+ */
+.permission-table th:not(:nth-child(2)),
+.checkbox-cell {
+  width: 2.75rem; /* 44px (16px 기준) - 너비 */
+  text-align: center;
+}
+
+/* [권한그룹 관리] 탭 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정
+ */
+.permission-table th:nth-child(7) {
+  width: 4rem; /* 64px (16px 기준) - 너비 */
+}
+
+/* [권한그룹 관리] 열 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정
+ */
+.permission-name-cell {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+/* [권한그룹 관리] 레이블 (uom/auth-grp-screen.js)
+ * 역할: 가로 플렉스 배치, 크기 지정, 여백·간격
+ */
+.permission-label {
+  display: flex; /* 플렉스 배치 */
+  align-items: baseline;
+  gap: var(--space-xs);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  padding-left: calc(var(--permission-depth, 0) * 1.125rem); /* 1.125rem=18px (16px 기준) - 안쪽 여백 */
+}
+
+/* [권한그룹 관리] 아이콘 (uom/auth-grp-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.permission-icon {
+  flex: 0 0 1rem; /* 0 0 16px (16px 기준) */
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* [주의] auth-grp.js: 권한 표의 하위 메뉴가 있는 항목에 is-folder를 렌더링한다. */
+/* [메뉴 관리 외 1개 화면] 요소 스타일 (amm/menu-tree-screen.js 외 1)
+ * 역할: 색·테두리
+ */
+.permission-icon.is-folder {
+  color: var(--color-brand);
+}
+
+/* [권한그룹 관리] 요소 스타일 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정, 글자 모양
+ */
+.permission-name {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-weight: 600;
+}
+
+/* [권한그룹 관리] 요소 스타일 (uom/auth-grp-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.permission-order {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* [권한그룹 관리] 요소 스타일 (uom/auth-grp-screen.js)
+ * 역할: 크기 지정, 넘침 처리, 색·테두리
+ */
+.permission-path {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  flex: 1 1 0;
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  text-overflow: ellipsis; /* 말줄임표(...) 처리 */
+}
+
+/* [주의] 공통 표 셀 padding보다 우선해 빈 결과 안내의 여백을 확보한다. */
+/* [menu-auth-matrix 외 3개 화면] 빈 목록 안내 (amm/menu-auth-matrix-screen.js 외 4)
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+.empty-cell {
+  padding: var(--space-lg) !important;
+  color: var(--color-text-secondary);
+  text-align: center;
+  white-space: normal;
+}
+
+/* [code-mgt 외 1개 화면] 요소 스타일 외 1개 클래스 (cim/code-mgt-screen.js 외 1)
+ * 역할: 여백·간격
+ */
+.change-note,
+.management-footer {
+  margin-top: var(--space-lg);
+}
+
+/* [권한그룹 관리] 하단 영역 (uom/auth-grp-screen.js)
+ * 역할: 색·테두리, 글자 모양
+ */
+.management-footer {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+/* 70rem 이하: 관리 화면 좌우 패널을 세로로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 70rem) { /* 70rem=1120px (16px 기준) */
+  /* [메뉴 관리 외 1개 화면] 요소 스타일 외 1개 클래스 (amm/menu-tree-screen.js 외 1)
+   * 역할: 기타 스타일
+   */
+  .split-workspace,
+  .role-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [메뉴 관리] 트리 (amm/menu-tree-screen.js)
+   * 역할: 크기 지정
+   */
+  .tree-browser-content {
+    min-height: 18rem; /* 288px (16px 기준) - 최소 높이 */
+  }
+}
+
+/* 48rem 이하: 공통 모바일 레이아웃과 같은 분기에서 검색·상세 폼을 재배치한다. */
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  /* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+   * 역할: 여백·간격
+   */
+  .filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* [메뉴 관리] 버튼·링크 (amm/menu-tree-screen.js)
+   * 역할: 기타 스타일
+   */
+  .management-related-links {
+    justify-content: flex-start;
+  }
+
+  /* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+   * 역할: 크기 지정
+   */
+  .filter-bar-control {
+    min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  }
+
+  /* [메뉴 관리] 조회 조건 영역 (amm/menu-tree-screen.js)
+   * 역할: 크기 지정
+   */
+  .filter-search-control {
+    width: 100%; /* 부모 너비에 맞춤 */
+    min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  }
+
+  /* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 여백·간격
+   */
+  .management-stats {
+    margin-left: 0;
+  }
+
+  /* [공통] 제목 영역 (6개 파일: 화면 amm/map-usr-exception-screen.js, 화면 cim/code-mgt-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .management-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* [권한그룹 관리] 제목 영역 (uom/auth-grp-screen.js)
+   * 역할: 크기 지정
+   */
+  .role-heading-actions {
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+
+  /* [공통] 상세 영역 (21개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .detail-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+   * 역할: 기타 스타일
+   */
+  .tree-browser-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* [메뉴 관리] 작업 버튼 영역 (amm/menu-tree-screen.js)
+   * 역할: 기타 스타일
+   */
+  .tree-browser-actions {
+    justify-content: flex-start;
+  }
+
+  /* [사용처 미확인] 조회 조건 영역 외 2개 클래스 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 기타 스타일
+   */
+  .compact-search,
+  .search-grid,
+  .role-search-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* [공통] 조회 조건 영역 외 1개 클래스 (25개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+   * 역할: 기타 스타일
+   */
+  .role-search-grid .search-actions,
+  .grid-full {
+    grid-column: 1;
+  }
+
+  /* [권한그룹 관리] 입력 항목 (uom/auth-grp-screen.js)
+   * 역할: 최대 너비 제한
+   */
+  .inline-control {
+    max-width: none;
+  }
+}
+
+/* UI설명: 조직 트리·상세·소속 사용자 영역.
+ * 사용처: org-tree.js > .organization-page.
+ * 직접 사용 확인 클래스: organization-page, organization-heading, organization-content,
+ * organization-tree-panel, organization-editor-panel, organization-users-panel.
+ */
+.organization-page {
+  display: grid; /* 그리드 배치 */
+  max-width: 130rem; /* 2080px (16px 기준) - 최대 너비 제한 */
+  margin: 0 auto; /* 좌우 여백을 동일하게 주어 중앙 정렬 */
+}
+
+.organization-heading,
+.organization-heading-actions,
+.organization-panel-actions,
+.organization-tree-actions,
+.organization-tree-row,
+.organization-users-footer {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+.organization-heading,
+.organization-panel-actions {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+}
+
+.organization-heading h1,
+/* [사용처 미확인] 제목 영역 외 1개 클래스 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+.organization-heading .page-description {
+  margin-bottom: 0;
+}
+
+.organization-heading-actions,
+/* [조직·부서 관리] 제목 영역 외 2개 클래스 (uom/org-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+.organization-panel-actions,
+.organization-tree-actions {
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.organization-heading-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+}
+
+.organization-content {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(16rem, 3fr) minmax(0, 7fr); /* 16rem=256px (16px 기준) */
+  align-items: stretch;
+  gap: 8px;
+}
+
+.organization-filter-form {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+.organization-filter-form .form-field-label {
+  /* 80px 를 넘는 긴 레이블(예: 코드그룹명/코드)은 줄바꿈해 입력칸을 덮지 않게 함 */
+  word-break: keep-all;
+  /* 한글 단어 중간에서 끊지 않음 */
+  line-height: 1.25;
+}
+
+
+.organization-page-heading {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+.organization-management-page .breadcrumb {
+  display: none; /* 숨김 */
+}
+
+.organization-topbar {
+  display: grid; /* 그리드 배치 */
+ /* [조직·부서 관리] 요소 스타일 (uom/org-tree-screen.js)
+  * 역할: 기타 스타일
+  */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+}
+
+.organization-topbar__breadcrumb {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-breadcrumb {
+  color: var(--color-text);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.organization-screen-code {
+  padding: 0.05rem var(--space-sm); /* 0.05rem=0.8px (16px 기준) - 안쪽 여백 */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.organization-page-heading .page-description {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.organization-tree-panel {
+  display: flex; /* 플렉스 배치 */
+  flex-direction: column;
+  margin: 0;
+}
+
+.organization-tree-panel > .panel-heading {
+  justify-content: flex-start;
+  gap: var(--space-sm);
+}
+
+.organization-tree-panel > .panel-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.organization-tree-panel > .organization-tree-scroll {
+  flex: 1;
+}
+
+.organization-tree-panel > .organization-tree-footer {
+  margin-top: auto;
+}
+
+.organization-tree-summary {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.organization-tree-summary p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.organization-tree-panel,
+.organization-editor-panel,
+.organization-users-panel {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-search-form {
+  /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.organization-search-form .button {
+  /* 32px (16px 기준) - 높이 */
+  min-height: 2rem;
+  /* 32px (16px 기준) - 최소 높이 */
+  padding-block: 0;
+}
+
+.organization-tree-scroll {
+  max-height: 35rem; /* 560px (16px 기준) - 최대 높이 */
+  overflow: auto; /* 넘치면 스크롤 */
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+.organization-tree,
+.organization-tree-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organization-tree-children {
+  padding-left: 1.5rem; /* 24px (16px 기준) - 안쪽 여백 */
+}
+
+.organization-tree-scroll .organization-tree-children {
+  margin-left: 0.55rem; /* 8.8px (16px 기준) - 바깥 여백 */
+  padding-left: 0.85rem; /* 13.6px (16px 기준) - 안쪽 여백 */
+  border-left: 1px solid var(--color-border);
+}
+
+.organization-tree-children[hidden] {
+  display: none; /* 숨김 */
+}
+
+.organization-tree-row {
+  position: relative; /* 자식 absolute 의 기준 위치 */
+  min-height: 2.5rem; /* 40px (16px 기준) - 최소 높이 */
+  gap: var(--space-xs);
+}
+
+.organization-tree-scroll .organization-tree-children > li > .organization-tree-row::before {
+  position: absolute;
+  left: -0.85rem; /* -13.6px (16px 기준) - 왼쪽 위치 */
+  width: 0.65rem; /* 10.4px (16px 기준) - 너비 */
+  border-top: 1px solid var(--color-border);
+  content: '';
+}
+
+.organization-tree-toggle,
+.organization-tree-spacer {
+  display: inline-grid;
+  width: 1.15rem; /* 18.4px (16px 기준) - 너비 */
+  height: 1.15rem; /* 18.4px (16px 기준) - 높이 */
+  flex: 0 0 1.15rem; /* 0 0 18.4px (16px 기준) */
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.2rem; /* 3.2px (16px 기준) - 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+  line-height: 1;
+}
+
+.organization-tree-spacer {
+  visibility: hidden;
+}
+
+.organization-tree-select {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  flex: 1;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* [주의] org-tree.js: 부서 선택 시 is-selected를 렌더링한다. */
+.organization-tree-select:hover,
+.organization-tree-select.is-selected {
+  border-color: var(--color-border);
+  color: var(--color-brand);
+  background: var(--color-selected);
+}
+
+.organization-tree-select.is-selected {
+  font-weight: 700;
+}
+
+.organization-tree-meta {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.organization-tree-node.is-inactive .organization-tree-select,
+.organization-tree-node.is-inactive .organization-tree-meta {
+  color: var(--color-text-secondary);
+  opacity: 0.72;
+}
+
+.organization-inactive-label {
+  flex-shrink: 0; /* 줄어들지 않음 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+.organization-tree-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-top: var(--space-md);
+}
+
+.organization-tree-toolbar {
+/* [조직·부서 관리] 작업 버튼 영역 (uom/org-tree-screen.js)
+ * 역할: 여백·간격
+ */
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: nowrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: flex-start;
+  gap: 0.25rem; /* 4px (16px 기준) - 항목 사이 간격 */
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-tree-toolbar .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: 0.25rem 0.375rem; /* 4px 6px (16px 기준) - 안쪽 여백 */
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.organization-panel-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+}
+
+/* UI설명: 조직 편집과 소속 사용자 목록.
+ * 사용처: org-tree.js > 조직 상세 패널.
+ * 직접 사용 확인 클래스: organization-form-grid, organization-field, organization-wide-field,
+ * organization-users-table, organization-pagination.
+ */
+.organization-form-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  row-gap: 8px;
+  column-gap: 10px;
+}
+
+.organization-form-grid > .form-field,
+.organization-picker-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  gap: 6px;
+}
+
+.organization-form-grid .form-field-label,
+.organization-picker-field > .form-field-label {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.organization-form-grid .form-control,
+.organization-form-grid select,
+.organization-picker-control,
+.organization-member-search .form-control,
+.organization-member-search select,
+.organization-member-search > .button,
+.organization-page .organization-heading-actions > .button,
+.organization-page .organization-tree-actions > .button,
+.organization-page .organization-panel-actions .button,
+.organization-page .organization-picker-control > .button {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+.organization-form-grid input[type="text"],
+.organization-form-grid input[type="search"] {
+  max-width: 200px;
+}
+
+.organization-form-grid input[type="date"],
+.organization-form-grid select {
+  max-width: 160px;
+}
+
+.organization-picker-control {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-picker-control .form-control {
+  width: 100%; /* 부모 너비에 맞춤 */
+}
+
+
+.organization-member-search .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: auto 6px minmax(0, 1fr);
+  align-items: center; /* 세로 중앙 정렬 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  gap: 0;
+}
+
+.organization-member-search .form-field-label {
+  grid-column: 1;
+  margin: 0;
+  white-space: normal; /* 80px 를 넘는 긴 레이블(예: 코드그룹명/코드)은 줄바꿈해 입력칸을 덮지 않게 함 */
+  word-break: keep-all; /* 한글 단어 중간에서 끊지 않음 */
+  line-height: 1.25;
+}
+
+.organization-member-search .form-control,
+.organization-member-search select {
+  grid-column: 3;
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: 300px;
+}
+
+.organization-policy-tooltip {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  margin: 0 0 8px auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%; /* 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+  cursor: help;
+}
+
+.organization-detail-column {
+  display: grid; /* 그리드 배치 */
+  align-content: start;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+.organization-detail-heading {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+}
+
+.organization-detail-heading h2 {
+  margin: 0;
+  font-size: 1rem; /* 16px (16px 기준) - 글자 크기 */
+  overflow-wrap: anywhere;
+}
+
+.organization-detail-meta {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+.organization-detail-last-modified {
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.badge-muted {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+}
+
+.organization-detail-heading .badge:empty {
+  display: none; /* 숨김 */
+}
+
+.organization-detail-column > .panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.organization-detail-column > .panel > .panel-heading {
+  display: flex; /* 플렉스 배치 */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.organization-form {
+  display: grid; /* 그리드 배치 */
+  gap: 8px;
+}
+
+.organization-form-section {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  margin: 0;
+  padding: var(--space-md);
+/* [조직·부서 관리] 입력 폼 (uom/org-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background); /* 폼 영역 표준 배경(역할 관리 기본정보와 동일) */
+}
+
+.organization-form-section legend {
+  padding: 0 var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+.organization-form-section .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-sm);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-form-section .form-field > :not(:first-child) {
+  grid-column: 1;
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-policy-note {
+  margin: var(--space-md) 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  line-height: 1.6;
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격, 색·테두리, 글자 모양
+ */
+}
+
+.organization-tree-options {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+}
+
+.organization-tree-options .organization-tree-actions {
+  margin-top: 0;
+}
+
+.organization-page .organization-tree-options .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.organization-tree-footer {
+  justify-content: flex-start;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* [조직·부서 관리] 하단 영역 (uom/org-tree-screen.js)
+ * 역할: 여백·간격, 색·테두리
+ */
+.organization-tree-panel > .organization-tree-options {
+  margin-top: var(--space-sm);
+}
+
+.organization-order-status {
+  margin-right: auto;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+.organization-inactive-filter {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: flex-start;
+  gap: var(--space-sm);
+}
+
+.organization-inactive-checkbox {
+  width: 1rem; /* 16px (16px 기준) - 너비 */
+  height: 1rem; /* 16px (16px 기준) - 높이 */
+  margin: 0;
+}
+
+.organization-detail-column > h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.organization-page .organization-heading-actions > .button,
+.organization-page .organization-tree-actions > .button,
+.organization-page .organization-panel-actions .button,
+.organization-page .organization-picker-control > .button,
+.organization-page .organization-member-search > .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs) var(--space-sm);
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.organization-detail-tabs {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.organization-detail-tabs [aria-selected="true"] {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.organization-picker-field {
+  display: grid; /* 그리드 배치 */
+  align-content: start;
+  gap: var(--space-sm);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-picker-control {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) 112px;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+.organization-picker-control > :first-child {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow-wrap: anywhere;
+}
+
+.organization-editor-actions {
+  justify-content: space-between; /* 양 끝 정렬 */
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.organization-editor-actions .button {
+  min-width: 5rem; /* 80px (16px 기준) - 최소 너비 */
+}
+
+.organization-help {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-sm);
+  max-width: 50rem; /* 800px (16px 기준) - 최대 너비 제한 */
+  line-height: 1.7;
+}
+
+.organization-help h3,
+.organization-help p {
+  margin: 0;
+}
+
+.organization-help ol,
+.organization-help ul {
+  margin: 0;
+  padding-left: 1.5rem; /* 24px (16px 기준) - 안쪽 여백 */
+}
+
+.organization-member-search {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(6rem, 1fr) minmax(8rem, 2fr) auto auto; /* 6rem=96px, 8rem=128px (16px 기준) */
+  align-items: end;
+/* [조직·부서 관리] 조회 조건 영역 (uom/org-tree-screen.js)
+ * 역할: 여백·간격
+ */
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.organization-member-heading {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.organization-member-heading p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.organization-member-toolbar {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+}
+
+.organization-member-toolbar .organization-inactive-filter {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+}
+
+@media (width <= 78rem) {}
+
+.organization-field,
+.organization-field .form-control {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.organization-field textarea {
+  min-height: 5.5rem; /* 88px (16px 기준) - 최소 높이 */
+  resize: vertical;
+}
+
+.organization-wide-field {
+  grid-column: 1 / -1;
+}
+
+.organization-readonly {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); /* 7.5rem=120px (16px 기준) */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.organization-field-label {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+.organization-readonly > span:last-child {
+  min-height: 2.5rem; /* 40px (16px 기준) - 최소 높이 */
+  overflow-wrap: anywhere;
+}
+
+.organization-users-panel > .panel-heading {
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin-bottom: var(--space-md);
+}
+
+.organization-users-scroll {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.organization-users-table {
+  min-width: 34rem; /* 544px (16px 기준) - 최소 너비 */
+}
+
+.organization-users-table th,
+.organization-users-table td {
+  height: 3rem; /* 48px (16px 기준) - 높이 */
+  padding-right: var(--space-md);
+  padding-left: var(--space-md);
+}
+
+.organization-users-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.organization-users-footer {
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin-top: var(--space-md);
+}
+
+.organization-pagination {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-xs);
+}
+
+.organization-pagination .pagination-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Element: 조회·저장 결과 안내; org-tree.js에서 내용과 표시 여부를 갱신한다. */
+.organization-toast {
+  position: fixed;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 20; /* [주의] 헤더 메뉴(10)보다 위에 결과 안내를 표시한다. */
+  max-width: min(32rem, calc(100vw - 2rem)); /* 양옆 1rem을 남겨 좁은 화면 밖으로 넘치지 않게 한다. */
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-brand);
+  background: var(--color-surface);
+  box-shadow: 0 0.25rem 1rem rgb(15 23 42 / 16%);
+}
+
+/* [주의] org-tree.js: 조회·저장 실패 시 is-error를 토글한다. */
+.organization-toast.is-error {
+  border-color: #efb4ae;
+  color: var(--color-error);
+}
+
+.organization-toast[hidden] {
+  display: none; /* 숨김 */
+}
+
+/* 64rem 이하: 트리와 편집 영역을 세로로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 64rem) { /* 64rem=1024px (16px 기준) */
+  .organization-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-tree-scroll {
+    max-height: 22rem; /* 352px (16px 기준) - 최대 높이 */
+  }
+
+}
+
+/* 50rem 이하: 공통 모바일 레이아웃과 같은 분기에서 입력 폼을 단일 열로 전환한다. */
+@media (width <= 50rem) { /* 50rem=800px (16px 기준) */
+  .organization-form-grid > .form-field,
+  .organization-picker-field {
+/* [조직·부서 관리] 조회 조건 영역 (uom/org-tree-screen.js)
+ * 역할: 기타 스타일
+ */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .organization-topbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-heading-actions {
+    justify-content: flex-start;
+    width: 100%; /* 부모 너비에 맞춤 */
+  }
+
+ /* [사용처 미확인] 제목 영역 [확인 필요: 동적 조합·미사용 가능]
+  * 역할: 기타 스타일
+  */
+  .organization-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-wide-field {
+    grid-column: auto;
+  }
+
+  .organization-member-search {
+ /* [조직·부서 관리] 제목 영역 (uom/org-tree-screen.js)
+  * 역할: 기타 스타일
+  */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+
+  .organization-confirm-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-editor-actions > .toolbar-group {
+    margin-left: auto;
+  }
+}
+
+/* UI설명: 사용자 검색·선택과 권한 편집.
+ * 사용처: map-usr.html 및 map-usr.js > .user-authority-page.
+ * 직접 사용 확인 클래스: user-authority-page, ua-search-form, ua-content, ua-users-table,
+ * ua-user-info, ua-transfer, ua-role-box.
+ */
+.user-authority-page {
+  /* 시각적으로 숨긴 라벨이 화면 바깥 문서 스크롤을 만들지 않도록 한다. */
+  position: relative; /* 자식 absolute 의 기준 위치 */
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  max-width: 110rem; /* 1760px (16px 기준) - 최대 너비 제한 */
+  margin: 0 auto; /* 좌우 여백을 동일하게 주어 중앙 정렬 */
+}
+
+
+.code-management-page .panel-heading {
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.code-management-page .panel-heading > .toolbar {
+  margin: 0 0 0 auto;
+}
+
+.code-management-page .detail-code-table input,
+.code-management-page .detail-code-table select {
+  min-width: 6rem; /* 96px (16px 기준) - 최소 너비 */
+}
+
+
+.ua-heading,
+.ua-actions,
+.ua-editor-actions,
+.ua-pagination {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+}
+
+.ua-heading {
+  justify-content: space-between; /* 양 끝 정렬 */
+}
+
+.ua-heading .page-description,
+.ua-role-box h3,
+.ua-user-info h3 {
+  margin: 0;
+}
+
+.ua-heading h1 {
+  margin: 0 0 var(--space-xs);
+}
+
+.ua-screen-code {
+  padding: 0.3rem 0.6rem; /* 4.8px 9.6px (16px 기준) - 안쪽 여백 */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+.ua-search-form {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(10rem, 1fr) minmax(14rem, 2fr) minmax(8rem, 1fr) auto; /* 10rem=160px, 14rem=224px, 8rem=128px (16px 기준) */
+  align-items: end;
+  gap: var(--space-md);
+}
+
+.ua-search-form .form-field {
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+}
+
+.ua-quick-search {
+  display: flex; /* 플렉스 배치 */
+ /* [사용자별 권한 관리] 조회 조건 영역 (amm/map-usr-screen.js 외 1)
+  * 역할: 여백·간격
+  */
+  align-items: end;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.ua-quick-search .form-field {
+  display: block;
+  flex: 1;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  margin: 0;
+}
+
+.ua-content {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(22rem, 0.85fr) minmax(0, 1.8fr); /* 22rem=352px (16px 기준) */
+  align-items: stretch;
+  gap: var(--space-md);
+}
+
+.ua-user-panel,
+.ua-editor-panel {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.ua-user-panel {
+  display: flex; /* 플렉스 배치 */
+  flex-direction: column;
+}
+
+.ua-table-frame {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.ua-users-table {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  table-layout: fixed;
+  width: 100%; /* 부모 너비에 맞춤 */
+  white-space: normal;
+}
+
+.ua-users-table td,
+.ua-users-table th {
+  height: 3rem; /* 48px (16px 기준) - 높이 */
+/* [HTML] 영역 패널 (HTML amm/_partials/map-usr.html)
+ * 역할: 기타 스타일
+ */
+  overflow-wrap: anywhere;
+}
+
+.ua-users-table th:first-child {
+/* [HTML] 탭 (HTML amm/_partials/map-usr.html)
+ * 역할: 색·테두리
+ */
+  width: 3rem; /* 48px (16px 기준) - 너비 */
+}
+
+.ua-users-table .text-button {
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* [주의] map-usr.js: 사용자 선택 시 선택 행에 is-selected를 렌더링한다. */
+.ua-users-table tbody tr.is-selected {
+  background: var(--color-selected);
+}
+
+.ua-pagination {
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin-top: auto;
+  /* [공통] 버튼·링크 (39개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/map-usr-screen.js 외)
+   * 역할: 글자 모양
+   */
+  padding-top: var(--space-md);
+}
+
+.ua-user-info {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.ua-user-info dl {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 6rem minmax(0, 1fr) 6rem minmax(0, 1fr); /* 6rem=96px (16px 기준) */
+  gap: var(--space-sm);
+  margin-bottom: 0;
+}
+
+.ua-user-info h3 {
+  margin-bottom: var(--space-md);
+}
+
+.ua-user-info dt {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.ua-user-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ua-editor {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ua-section-title {
+  margin-bottom: var(--space-md);
+  font-size: 1rem; /* 16px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+.ua-editor-toolbar {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.ua-system-field {
+  flex: 1 1 18rem; /* 1 1 288px (16px 기준) */
+  max-width: 26rem; /* 416px (16px 기준) - 최대 너비 제한 */
+  margin: 0;
+}
+
+.ua-transfer {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.ua-role-box {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  min-height: 12rem; /* 192px (16px 기준) - 최소 높이 */
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.ua-role-box h3 {
+  /* [HTML] 입력 항목 (HTML amm/_partials/map-usr.html)
+   * 역할: 최대 너비 제한
+   */
+  margin-bottom: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem; /* 14.4px (16px 기준) - 글자 크기 */
+}
+
+.ua-role-box .form-field {
+  display: block;
+  margin-bottom: var(--space-sm);
+}
+
+.ua-role-box [data-slot='available'],
+.ua-role-box [data-slot='assigned'] {
+  max-height: 15rem; /* 240px (16px 기준) - 최대 높이 */
+  overflow-y: auto;
+}
+
+.ua-role-option {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+}
+
+.ua-role-option[hidden] {
+  display: none; /* 숨김 */
+}
+
+.ua-role-option > span {
+  display: grid; /* 그리드 배치 */
+  gap: 0.25rem; /* 4px (16px 기준) - 항목 사이 간격 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+.ua-transfer-actions {
+  display: grid; /* 그리드 배치 */
+  align-content: center;
+  gap: var(--space-sm);
+}
+
+.ua-assigned-card {
+/* [사용자별 권한 관리] 요소 스타일 (amm/map-usr-screen.js)
+ * 역할: 여백·간격
+ */
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ua-period-field {
+  display: grid; /* 그리드 배치 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+.ua-period-field input {
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.ua-bulk-period {
+  /* [HTML] 작업 버튼 영역 (HTML amm/_partials/map-usr.html)
+   * 역할: 기타 스타일
+   */
+  margin-top: var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+/* [사용자별 권한 관리] 요약·통계 카드 (amm/map-usr-screen.js)
+ * 역할: 색·테두리
+ */
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.ua-bulk-period-controls {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+/* [HTML] 입력 항목 (HTML amm/_partials/map-usr.html)
+ * 역할: 여백·간격, 글자 모양
+ */
+  align-items: end;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.ua-bulk-period-controls .ua-period-field {
+  flex: 1 1 10rem; /* 1 1 160px (16px 기준) */
+}
+
+/* Element: 사용자·권한 적용 상태 배지. */
+.ua-badge {
+  display: inline-flex;
+  padding: 0.2rem 0.5rem; /* 3.2px 8px (16px 기준) - 안쪽 여백 */
+  border-radius: 999px; /* [주의] 높이에 관계없이 양끝을 둥글게 만드는 값; 토큰 없음. */
+  color: var(--color-success);
+  background: #e9f7f0;
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [주의] map-usr.js: 만료·잠김에는 is-expired, 적용 예정·휴면에는 is-pending을 렌더링한다. */
+.ua-badge.is-expired {
+  color: var(--color-error);
+  background: #fff0ee;
+}
+
+.ua-badge.is-pending {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+.ua-editor-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-top: var(--space-md);
+}
+
+.ua-editor-panel [aria-labelledby='ua-inherited-heading'] {
+  margin-top: var(--space-lg);
+}
+
+.ua-editor-panel [aria-labelledby='ua-inherited-heading'] .table-scroll {
+  max-height: 10rem; /* 160px (16px 기준) - 최대 높이 */
+  overflow: auto; /* 넘치면 스크롤 */
+/* [사용자별 권한 관리] 요소 스타일 (amm/map-usr-screen.js)
+ * 역할: 색·테두리
+ */
+}
+
+.ua-feedback,
+.ua-change-notice {
+  margin: 0;
+  color: var(--color-brand);
+}
+
+.ua-change-notice {
+  margin: var(--space-md) 0;
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+/* [HTML] 작업 버튼 영역 (HTML amm/_partials/map-usr.html)
+ * 역할: 여백·간격
+ */
+}
+
+.ua-feedback:empty {
+  display: none; /* 숨김 */
+}
+
+/* [주의] map-usr.js: 조회·저장 오류 안내 시 is-error를 토글한다. */
+.ua-feedback.is-error {
+  color: var(--color-error);
+}
+
+.ua-help {
+  margin: var(--space-sm) 0 0;
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+.map-usr-status-tabs,
+.map-usr-mode-tabs {
+  margin-bottom: var(--space-md);
+}
+
+.map-usr-workspace {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(20rem, 0.85fr) minmax(34rem, 1.65fr); /* 20rem=320px, 34rem=544px (16px 기준) */
+  align-items: stretch;
+  gap: 8px;
+}
+
+.map-usr-editor {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.map-usr-list-tools,
+.map-usr-detail-toolbar,
+.map-usr-verify-toolbar,
+.map-usr-save-actions,
+.map-usr-detail-buttons {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+}
+
+.map-usr-list-tools {
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin: var(--space-sm) 0;
+/* [map-usr-exception] 요소 스타일 (amm/map-usr-exception-screen.js)
+ * 역할: 여백·간격
+ */
+}
+
+.map-usr-list-hint {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+.map-usr-detail-content {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.map-usr-user-summary {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: auto auto minmax(12rem, 1fr) minmax(12rem, 1fr); /* 12rem=192px (16px 기준) */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.map-usr-detail-toolbar,
+.map-usr-verify-toolbar {
+  justify-content: space-between; /* 양 끝 정렬 */
+}
+
+.map-usr-detail-toolbar h3,
+.map-usr-verify-toolbar h3 {
+  margin: 0;
+  font-size: 1rem; /* 16px (16px 기준) - 글자 크기 */
+}
+
+.map-usr-personal-list {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-sm);
+  min-height: 7rem; /* 112px (16px 기준) - 최소 높이 */
+  max-height: 15rem; /* 240px (16px 기준) - 최대 높이 */
+  overflow: auto; /* 넘치면 스크롤 */
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.map-usr-personal-role {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(10rem, 1.4fr) minmax(8rem, 1fr) minmax(10rem, 1.5fr) auto; /* 10rem=160px, 8rem=128px (16px 기준) */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.map-usr-personal-role:last-child {
+  border-bottom: 0;
+}
+
+.map-usr-inline-notice {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid #d79b2b;
+  background: #fff8e7;
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+.map-usr-inherited {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-sm);
+}
+
+.map-usr-detail-actions {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.map-usr-save-actions {
+  margin-left: auto;
+}
+
+.map-usr-help ol {
+  padding-left: 1.25rem; /* 20px (16px 기준) - 안쪽 여백 */
+}
+
+/* 80rem 이하: 목록·검색 영역을 축소한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 80rem) { /* 80rem=1280px (16px 기준) */
+  .ua-content {
+    grid-template-columns: minmax(18rem, 0.7fr) minmax(0, 1.3fr); /* 18rem=288px (16px 기준) */
+  }
+
+  .ua-search-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+
+  .ua-user-info dl {
+    grid-template-columns: 6rem minmax(0, 1fr); /* 6rem=96px (16px 기준) */
+  }
+
+  .map-usr-workspace {
+    grid-template-columns: minmax(18rem, 0.75fr) minmax(28rem, 1.25fr); /* 18rem=288px, 28rem=448px (16px 기준) */
+  }
+
+  .map-usr-user-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+}
+
+/* 64rem 이하: 목록과 편집을 세로로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 64rem) { /* 64rem=1024px (16px 기준) */
+  .ua-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+ /* [HTML] 요소 스타일 (HTML amm/_partials/map-usr.html)
+  * 역할: 기타 스타일
+  */
+  .map-usr-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+/* 40rem 이하: 검색과 권한 이동을 한 열로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 40rem) { /* 40rem=640px (16px 기준) */
+  .ua-search-form,
+  .ua-transfer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ua-transfer-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  }
+
+  .map-usr-search-grid,
+/* [HTML] 본문 영역 (HTML amm/_partials/map-usr.html)
+ * 역할: 기타 스타일
+ */
+  .map-usr-user-summary,
+  .map-usr-personal-role {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* UI설명: 그룹 검색·목록과 상세 영역.
+ * 사용처: usr-grp.js > .user-group-page.
+ * 직접 사용 확인 클래스: user-group-page, user-group-heading, user-group-workspace,
+ * user-group-list-panel, user-group-detail-panel, user-group-search-form.
+ */
+.user-group-page {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+ /* [HTML] 작업 버튼 영역 (HTML amm/_partials/map-usr.html)
+  * 역할: 기타 스타일
+  */
+  max-width: 110rem; /* 1760px (16px 기준) - 최대 너비 제한 */
+  margin: 0 auto; /* 좌우 여백을 동일하게 주어 중앙 정렬 */
+}
+
+.user-group-heading,
+.user-group-list-actions,
+.user-group-actions,
+.user-group-tabs,
+.user-group-pagination-row,
+.user-group-pagination,
+.user-group-history-summary,
+.user-group-dialog-actions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+.user-group-heading,
+.user-group-history-summary {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-md);
+}
+
+.user-group-heading .page-description {
+  margin-bottom: 0;
+}
+
+.user-group-screen-code {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+/* [사용처 미확인] 제목 영역 외 7개 클래스 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+
+.user-group-notice,
+.user-group-feedback {
+  margin: 0;
+}
+
+.user-group-feedback {
+  color: var(--color-brand);
+}
+
+/* [주의] usr-grp.js: 조회·저장 실패 안내 시 is-error를 토글한다. */
+.user-group-feedback.is-error {
+  color: var(--color-error);
+}
+
+.user-group-workspace {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.65fr); /* 17rem=272px (16px 기준) */
+  align-items: stretch;
+  gap: var(--space-md);
+}
+
+.user-group-list-panel,
+.user-group-detail-panel {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  padding: var(--space-md);
+}
+
+.user-group-search-form,
+.user-group-history-search,
+.user-group-form {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  align-items: end;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.user-group-search-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4열 그리드 */
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.user-group-history-search {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4열 그리드 */
+  margin-bottom: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.user-group-field {
+  display: grid; /* 그리드 배치 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  gap: var(--space-xs);
+}
+
+.user-group-field > .form-control {
+  width: 100%; /* 부모 너비에 맞춤 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.user-group-field .form-field-label {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+/* [주의] usr-grp.js: required인 입력 항목 생성 시 is-required를 부여한다. */
+.user-group-field.is-required .form-field-label::after {
+  margin-left: 0.2rem; /* 3.2px (16px 기준) - 바깥 여백 */
+  color: var(--color-error);
+  content: '*';
+}
+
+.user-group-search-actions {
+  display: flex; /* 플렉스 배치 */
+  grid-column: 1 / -1;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-xs);
+}
+
+/* UI설명: 그룹 트리 및 그룹 사용 상태.
+ * 사용처: usr-grp.js > 목록 패널.
+ * 직접 사용 확인 클래스: user-group-tree-frame, user-group-tree, user-group-tree-list,
+ * user-group-tree-item, user-group-status.
+ */
+.user-group-tree-frame {
+  min-height: 17rem; /* 272px (16px 기준) - 최소 높이 */
+  margin-top: var(--space-md);
+  overflow: auto; /* 넘치면 스크롤 */
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+.user-group-tree,
+.user-group-tree-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-group-tree-category + .user-group-tree-category {
+  margin-top: var(--space-md);
+}
+
+.user-group-category-heading,
+.user-group-tree-node {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+}
+
+.user-group-category-heading {
+  justify-content: space-between; /* 양 끝 정렬 */
+  padding: var(--space-xs) var(--space-sm);
+  font-weight: 700;
+}
+
+.user-group-tree-list {
+  padding-left: var(--space-md);
+}
+
+.user-group-tree-node {
+  justify-content: space-between; /* 양 끝 정렬 */
+  padding: var(--space-xs);
+}
+
+.user-group-tree-item {
+  flex: 1;
+  overflow: hidden; /* 넘치는 부분 숨김 */
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: transparent;
+  text-align: left;
+  text-overflow: ellipsis; /* 말줄임표(...) 처리 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+/* [주의] usr-grp.js: 그룹 선택 시 해당 트리 항목에 is-selected를 렌더링한다. */
+.user-group-tree-item:hover,
+.user-group-tree-item.is-selected {
+  border-color: var(--color-border);
+  background: var(--color-selected);
+}
+
+.user-group-status {
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+}
+
+/* [주의] usr-grp.js: useYn=Y인 그룹에 is-active를 렌더링한다. */
+.user-group-status.is-active {
+  color: var(--color-brand);
+}
+
+.user-group-empty {
+  padding: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+}
+
+.user-group-list-actions {
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.user-group-form {
+  align-items: start;
+}
+
+.user-group-readonly-value {
+  display: flex; /* 플렉스 배치 */
+  min-height: 2.5rem; /* 40px (16px 기준) - 최소 높이 */
+  align-items: center; /* 세로 중앙 정렬 */
+}
+
+.user-group-wide-field {
+  grid-column: 1 / -1;
+}
+
+.user-group-summary-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.user-group-summary-item {
+  display: grid; /* 그리드 배치 */
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  grid-template-columns: minmax(6rem, 0.7fr) minmax(0, 1.3fr); /* 6rem=96px (16px 기준) */
+  align-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+}
+
+.user-group-summary-label {
+  color: var(--color-text-secondary);
+/* [사용처 미확인] 작업 버튼 영역 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 여백·간격
+ */
+  font-size: 0.8125rem; /* 13px (16px 기준) - 글자 크기 */
+  font-weight: 700;
+}
+
+.user-group-summary-value {
+  overflow-wrap: anywhere;
+}
+
+.user-group-form textarea {
+  min-height: 4rem; /* 64px (16px 기준) - 최소 높이 */
+  resize: vertical;
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 크기 지정
+ */
+}
+
+.user-group-editor-options {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+}
+
+.user-group-checkbox-label {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px (16px 기준) - 글자 크기 */
+}
+
+/* UI설명: 그룹 편집·구성원·권한·조직 선택 모달.
+ * 사용처: usr-grp.js의 공통 모달 생성 및 열기 동작.
+ * 직접 사용 확인 클래스: modal, modal-body, user-group-editor-modal, user-group-member-modal,
+ * user-group-auth-modal, user-group-org-modal.
+ * [주의] usr-grp.js: 각 모달을 열 때 용도별 클래스를 교체해 공통 modal 크기를 조정한다.
+ * calc의 2rem은 모달 둘레 여백, 7rem은 본문 외 영역 확보값이다.
+ * 7rem의 상세 구성 및 분기점 선정 근거는 확인 필요.
+ */
+.modal.user-group-editor-modal {
+  width: min(56.25rem, calc(100% - 2rem)); /* 56.25rem=900px, 2rem=32px (16px 기준) - 너비 */
+  min-height: min(35rem, calc(100dvh - 2rem)); /* 35rem=560px, 2rem=32px (16px 기준) - 최소 높이 */
+}
+
+/* [사용처 미확인] 요소 스타일 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+.modal.user-group-editor-modal .modal-body {
+  max-height: calc(100dvh - 7rem); /* 7rem=112px (16px 기준) - 최대 높이 */
+  overflow-y: auto;
+}
+
+.modal.user-group-member-modal {
+  width: min(68.75rem, calc(100% - 2rem)); /* 68.75rem=1100px, 2rem=32px (16px 기준) - 너비 */
+  height: min(45rem, calc(100dvh - 2rem)); /* 45rem=720px, 2rem=32px (16px 기준) - 높이 */
+}
+
+.modal.user-group-member-modal .modal-body {
+  max-height: calc(100dvh - 7rem); /* 7rem=112px (16px 기준) - 최대 높이 */
+  overflow-y: auto;
+}
+
+.modal.user-group-auth-modal {
+  width: min(68.75rem, calc(100% - 2rem)); /* 68.75rem=1100px, 2rem=32px (16px 기준) - 너비 */
+  max-height: calc(100dvh - 2rem); /* 2rem=32px (16px 기준) - 최대 높이 */
+}
+
+.modal.user-group-org-modal {
+  width: min(32rem, calc(100% - 2rem)); /* 32rem=512px, 2rem=32px (16px 기준) - 너비 */
+}
+
+.user-group-actions {
+  flex-wrap: wrap;
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-xs);
+  margin: var(--space-md) 0;
+}
+
+.user-group-section-heading,
+.user-group-actions-right {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  gap: var(--space-sm);
+}
+
+/* UI설명: 그룹 상세 탭과 구성원·권한 선택 목록.
+ * 사용처: usr-grp.js > 상세 패널 및 모달.
+ * 직접 사용 확인 클래스: user-group-tabs, user-group-tab, user-group-tab-content,
+ * user-group-candidate-search, user-group-candidate-table, user-group-table.
+ */
+.user-group-tabs {
+  gap: var(--space-xs);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* [사용자그룹 관리] 팝업 (uom/usr-grp-screen.js)
+ * 역할: 크기 지정
+ */
+.user-group-tab {
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  border-bottom: var(--tab-indicator-width) solid transparent;
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+/* [주의] usr-grp.js: 탭 클릭 후 선택 탭에 is-active를 렌더링한다. */
+.user-group-tab.is-active {
+  border-bottom-color: var(--color-brand);
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.user-group-tab-content {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+  padding-top: var(--space-md);
+}
+
+/* jQuery UI 탭의 구조만 공통화하고 화면의 글꼴·색상은 WCPS 토큰을 유지한다. */
+.wcps-tabs > .user-group-tabs {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  padding: 0 0 var(--space-sm);
+  margin: 0 0 var(--space-md);
+  list-style: none;
+}
+
+.wcps-tabs > [role='tabpanel'] {
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.user-group-member-toolbar,
+.user-group-tab-toolbar {
+  display: flex; /* 플렉스 배치 */
+  align-items: end;
+  flex-wrap: wrap;
+ /* [사용처 미확인] 탭 [확인 필요: 동적 조합·미사용 가능]
+  * 역할: 여백·간격, 색·테두리
+  */
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.user-group-member-toolbar .user-group-field {
+  min-width: min(100%, 16rem); /* 16rem=256px (16px 기준) - 최소 너비 */
+  flex: 1 1 14rem; /* 1 1 224px (16px 기준) */
+}
+
+.user-group-member-toolbar .button,
+.user-group-tab-toolbar .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+}
+
+.user-group-tab-toolbar {
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+}
+
+.user-group-tab-toolbar p {
+  margin: 0;
+}
+
+.user-group-tab-toolbar .user-group-field {
+  min-width: min(100%, 20rem); /* 20rem=320px (16px 기준) - 최소 너비 */
+  flex: 1 1 15rem; /* 1 1 240px (16px 기준) */
+}
+
+.user-group-candidate-search {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(4, minmax(8rem, 1fr)); /* 8rem=128px (16px 기준) */
+  align-items: end;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+}
+
+.user-group-candidate-search-actions {
+  display: flex; /* 플렉스 배치 */
+  grid-column: 1 / -1;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.user-group-candidate-table {
+  min-width: 62rem; /* 992px (16px 기준) - 최소 너비 */
+}
+
+/* [주의] usr-grp.js: 선택이 차단된 구성원 후보에 is-disabled를 렌더링한다. */
+.user-group-candidate-table tr.is-disabled {
+  color: var(--color-text-secondary);
+  background: #f3f5f8;
+}
+
+.user-group-candidate-pagination,
+.user-group-auth-end-row {
+/* [사용처 미확인] 탭 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 기타 스타일
+ */
+  display: flex; /* 플렉스 배치 */
+  align-items: end;
+  justify-content: space-between; /* 양 끝 정렬 */
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.user-group-candidate-pagination {
+  margin: var(--space-sm) 0;
+}
+
+.user-group-candidate-pagination .user-group-field {
+  min-width: 8rem; /* 128px (16px 기준) - 최소 너비 */
+}
+
+.user-group-auth-search {
+  display: flex; /* 플렉스 배치 */
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.user-group-auth-search .user-group-field {
+  min-width: min(100%, 20rem); /* 20rem=320px (16px 기준) - 최소 너비 */
+  flex: 1;
+}
+
+.user-group-auth-search .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+}
+
+.user-group-dialog-section-title {
+  margin: 0;
+  font-size: 0.9375rem; /* 15px (16px 기준) - 글자 크기 */
+}
+
+.user-group-auth-end-row {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-top: var(--space-sm);
+}
+
+.user-group-auth-end-row .user-group-field {
+  min-width: 12rem; /* 192px (16px 기준) - 최소 너비 */
+}
+
+.user-group-table-frame {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.user-group-table {
+  min-width: 47rem; /* 752px (16px 기준) - 최소 너비 */
+}
+
+.user-group-table th,
+.user-group-table td {
+  padding: var(--space-sm);
+  vertical-align: middle;
+}
+
+.user-group-table td {
+  height: 2.75rem; /* 44px (16px 기준) - 높이 */
+}
+
+/* [주의] 공통 표 셀 padding보다 우선해 빈 결과 안내의 여백을 확보한다. */
+.user-group-empty-row {
+  padding: var(--space-lg) !important;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.user-group-count-label {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+.user-group-pagination-row {
+  justify-content: space-between; /* 양 끝 정렬 */
+ /* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+  * 역할: 기타 스타일
+  */
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.user-group-pagination {
+  gap: var(--space-sm);
+}
+
+.user-group-pagination .button {
+  min-height: 2rem; /* 32px (16px 기준) - 최소 높이 */
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.user-group-history-summary {
+  margin-bottom: var(--space-sm);
+}
+
+.user-group-dialog-content {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-md);
+}
+
+.user-group-dialog-content > p {
+  margin: 0;
+}
+
+.user-group-dialog-content .user-group-form {
+  margin-top: var(--space-sm);
+}
+
+.user-group-dialog-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.user-group-member-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+}
+
+.user-group-role-options {
+  display: grid; /* 그리드 배치 */
+  gap: var(--space-sm);
+  /* [사용처 미확인] 레이블 [확인 필요: 동적 조합·미사용 가능]
+   * 역할: 글자 모양
+   */
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+}
+
+.user-group-role-options legend {
+  padding: 0 var(--space-xs);
+  font-weight: 700;
+}
+
+.user-group-role-option {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: var(--space-sm);
+}
+
+/* 76rem 이하: 목록 폭을 축소한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 76rem) { /* 76rem=1216px (16px 기준) */
+  .user-group-workspace {
+    grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.4fr); /* 15rem=240px (16px 기준) */
+  }
+}
+
+/* 58rem 이하: 목록과 상세를 세로로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 58rem) { /* 58rem=928px (16px 기준) */
+  .user-group-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+/* [사용자그룹 관리] 입력 폼 (uom/usr-grp-screen.js)
+ * 역할: 여백·간격
+ */
+  .user-group-tree-frame {
+    min-height: 12rem; /* 192px (16px 기준) - 최소 높이 */
+  }
+}
+
+/* 40rem 이하: 검색·편집·후보 선택을 단일 열로 배치한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 40rem) { /* 40rem=640px (16px 기준) */
+  .user-group-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .user-group-search-form,
+  .user-group-history-search,
+  .user-group-form,
+  .user-group-member-form,
+  .user-group-candidate-search,
+  .user-group-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .user-group-wide-field,
+  .user-group-search-actions {
+    grid-column: auto;
+  }
+
+  .user-group-list-actions,
+  .user-group-pagination-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .user-group-pagination {
+    justify-content: center;
+  }
+
+  .user-group-candidate-search-actions {
+    grid-column: auto;
+  }
+}
+
+/* 도움말 팝업의 업무 흐름: 단계를 번호 칩으로 잇는다. */
+.page-help-flow {
+  display: grid; /* 그리드 배치 */
+  gap: 1.1rem; /* 17.6px (16px 기준) - 항목 사이 간격 */
+  padding: 0;
+  list-style: none;
+  counter-reset: help-flow;
+}
+
+.page-help-flow li {
+  position: relative; /* 자식 absolute 의 기준 위치 */
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 2.25rem; /* 2.25rem=36px (16px 기준) - 안쪽 여백 */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); /* 모서리 둥글게 */
+  background: var(--color-background);
+  counter-increment: help-flow;
+}
+
+.page-help-flow li::before {
+  position: absolute;
+  top: 50%;
+  left: var(--space-sm);
+  transform: translateY(-50%);
+  color: var(--color-brand);
+  font-weight: 700;
+  content: counter(help-flow);
+}
+
+.page-help-flow li:not(:last-child)::after {
+  position: absolute;
+  bottom: -1.05rem; /* -16.8px (16px 기준) - 아래쪽 위치 */
+  left: 1rem; /* 16px (16px 기준) - 왼쪽 위치 */
+  color: var(--color-text-secondary);
+  font-size: 0.75rem; /* 12px (16px 기준) - 글자 크기 */
+  content: '▼';
+}
+
+/* WCPS 공통 버튼 표준: 모든 화면의 버튼과 버튼형 동작을 같은 크기·모서리·간격으로 통일한다.
+ * 높이 32px 는 base/variables.css 의 --control-height 와 같은 값이다(토큰 미참조 [확인 필요]: 값 변경 시 두 곳을 함께 수정). */
+button,
+a.button {
+  box-sizing: border-box; /* 테두리·여백을 크기에 포함 */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border-radius: 6px; /* 모서리 둥글게 */
+  gap: 10px;
+}
+
+/* WCPS 공통 액션 위치 표준: 조회·저장 등 동작 버튼을 영역 오른쪽 끝에 두고 버튼 간 10px 를 유지한다.
+ * 사용처: 조회 패널(.search-actions)·모달(.modal-actions)·상세 폼. 초기화·조회 버튼의 type·위계·aria-busy 는
+ * static/js/components/form/search-actions.js 가 공통 적용한다(CSS 가 아니라 JS 책임). */
+.search-actions,
+.library-search-actions,
+.leave-request__actions,
+.community-board__editor-actions,
+.community-board__comment-actions,
+.modal-actions,
+.user-form-actions,
+.detail-actions,
+.form-actions-end {
+  display: flex; /* 플렉스 배치 */
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* 조회조건 표준: 최대 4개 필드, 레이블 80px, 컨트롤 간격 8px */
+
+.search-box > .form-field,
+[class*="-search-form"] > .form-field,
+[class*="-search-grid"] > .form-field,
+[class*="-filter-form"] > .form-field,
+[class*="-filter-grid"] > .form-field {
+  grid-template-columns: 80px 8px minmax(0, 1fr);
+  column-gap: 0;
+  min-width: 0; /* [주의] 삭제 금지: Flex/Grid 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.search-box input[type="search"],
+[class*="-search-form"] input[type="search"],
+[class*="-search-grid"] input[type="search"],
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 색·테두리
+ */
+[class*="-filter-form"] input[type="search"],
+[class*="-filter-grid"] input[type="search"] {
+  width: min(var(--search-input-width), 100%); /* 표준 250px, 칸이 좁으면 칸 폭까지 줄어듦 */
+  min-width: 0; /* [주의] 삭제 금지: 최소 폭 고정 시 4열 한 칸을 넘어 옆 필드 레이블을 덮음 */
+  max-width: 100%;
+}
+
+.search-box select.form-control,
+[class*="-search-form"] select.form-control,
+[class*="-search-grid"] select.form-control,
+[class*="-filter-form"] select.form-control,
+[class*="-filter-grid"] select.form-control {
+  width: min(var(--select-width), 100%); /* 표준 160px, 칸이 좁으면 칸 폭까지 줄어듦 */
+  min-width: 0; /* [주의] 삭제 금지: 최소 폭 고정 시 한 칸을 넘어 옆 필드 레이블을 덮음 */
+  max-width: var(--select-width);
+}
+
+.search-actions {
+  grid-column: 4; /* 4열(우측 끝) 고정 */
+  grid-row: auto; /* 필드가 3개 이하면 1행, 4~7개면 2행의 4열에 자동 배치 */
+  justify-self: end;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-left: auto;
+}
+
+.search-actions .button {
+  min-width: 72px;
+  width: 72px;
+  height: 32px; /* 컨트롤 표준 높이 32px */
+ /* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+  * 역할: 여백·간격
+  */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+/* 목록 상단 툴바 표준 */
+.panel-heading > .toolbar,
+.panel-heading > .toolbar-group,
+.list-panel__actions,
+.library-list-heading .toolbar-group {
+  margin-left: auto;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+}
+
+.panel-heading,
+.management-heading,
+.notice-board__list-header,
+.community-board__list-heading,
+.library-list-heading,
+.leave-history-filter {
+  min-height: 36px;
+}
+
+.panel-heading > .toolbar,
+.panel-heading > .toolbar-group,
+.panel-heading > .list-panel__actions,
+.notice-board__list-header > :last-child,
+.community-board__list-heading > :last-child,
+.library-list-heading > :last-child {
+  margin-left: auto;
+  justify-content: flex-end; /* 오른쪽 정렬 */
+}
+
+.simple-table th.management-column,
+.simple-table td.management-column {
+  text-align: center;
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+
+.simple-table td.management-column .toolbar-group,
+.simple-table td.management-column > span {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 10px;
+  width: 100%; /* 부모 너비에 맞춤 */
+  text-align: center;
+}
+
+.simple-table td.management-column .button,
+.simple-table td.management-column button {
+  min-width: 52px;
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  padding-inline: 8px;
+}
+
+.search-actions > :first-child:nth-last-child(2), /* [주의] 2개 버튼(초기화·조회)일 때만 순서 고정, 3개 이상이면 DOM 순서 유지 */
+.library-search-actions > :first-child,
+.modal-actions > :first-child,
+.community-board__editor-actions > :first-child,
+.leave-confirm-actions > :first-child {
+  order: 1;
+}
+
+.search-actions > :last-child:nth-child(2),
+.library-search-actions > :last-child,
+.modal-actions > :last-child,
+.community-board__editor-actions > :last-child,
+.leave-confirm-actions > :last-child {
+  order: 2;
+}
+
+/* WCPS 탭 위치 표준: role="tablist" > role="tab"(button) 구조의 가로 탭. 선택된 탭만 하단 인디케이터를 표시한다.
+ * 인디케이터 두께는 --tab-indicator-width(2px) 토큰으로만 바꾼다. 줄바꿈 방지: white-space: nowrap + flex: 0 0 auto.
+ * 사용처: static/js/components/ui/tabs.js 및 각 화면의 aria-selected 탭. */
+.page-content-tabs,
+.content-tabs,
+[role="tablist"] {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto; /* 넘치면 스크롤 */
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page-content-tabs {
+  justify-content: flex-start;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.page-content-tabs [role="tab"],
+[role="tablist"] > [role="tab"],
+[role="tablist"] > .button,
+.segmented-control button,
+.segmented-control [role="radio"] {
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  flex: 0 0 auto; /* 크기 고정(줄어들지 않음) */
+  border: 0;
+  border-bottom: var(--tab-indicator-width) solid transparent;
+  border-radius: 0; /* 모서리 둥글게 */
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer; /* 클릭 가능 표시 */
+  white-space: nowrap; /* 줄바꿈 방지 */
+}
+
+[role="tab"][aria-selected="true"],
+.segmented-control [aria-pressed="true"] {
+  border-bottom-color: var(--color-brand);
+  background: transparent;
+  color: var(--color-brand-strong);
+  font-weight: 700;
+}
+
+.segmented-control {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 4px;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+.segmented-control button,
+.segmented-control [role="radio"] {
+  border: 0;
+  border-radius: 4px; /* 모서리 둥글게 */
+  border-bottom: 0;
+  padding-inline: 10px;
+}
+
+.segmented-control [aria-pressed="true"] {
+  border: 0;
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+}
+
+.toolbar-group,
+.button-row,
+.search-actions,
+.modal-actions,
+.leave-request__actions,
+.community-board__editor-actions,
+.community-board__comment-actions {
+  gap: 10px;
+}
+
+/* 조회 패널 버튼 표준: 마지막 행 우측 끝, 버튼 간 10px(위 "WCPS 공통 액션 위치 표준").
+ * 조회 버튼은 요청 중 aria-busy="true" 로 중복 클릭을 막는다 - 부여·해제는 search-actions.js, 여기서는 모양만 정한다. */
+.search-actions button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.65;
+  pointer-events: none; /* 클릭 차단 */
+}
+
+/*
+[코드 리뷰]
+- 기능: 전 화면이 쓰는 컴포넌트 기본값과 WCPS 업무 화면 변형(조직·사용자그룹·직위·메뉴권한) 스타일을 한 파일에서 제공한다.
+- 데이터 흐름: HTML 은 common.css 만 link → @import 순서대로 이 파일이 base/ 토큰 다음에 로드 → JS 가 만든 DOM 의 class 에 규칙이 매칭된다.
+- 개선점: TODO:[개선안] ① 범용/업무 규칙 분리(순서 의존 때문에 재작성 필요) ② !important 약 417개 축소 ③ 하드코딩 색 약 170개 토큰화
+  ④ 같은 선택자 반복(stylelint no-duplicate-selectors 잔여분) 병합.
+[초보자 핵심 개념]
+1) 캐스케이드: 같은 요소·속성이 두 번 선언되면 "특이도가 높은 쪽 → 같다면 나중 선언"이 이긴다.
+   그래서 파일·섹션 순서를 바꾸면 화면이 달라진다.
+2) 상태 클래스(is-selected·is-error 등): CSS 는 모양만 정의하고 클래스를 붙이고 떼는 것은 각 화면 JS 다.
+   부여하는 JS 는 위 [주의] 주석에 적어 두었다.
+*/
+/* [공통] 작업 버튼 영역 외 6개 클래스 (22개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 기타 스타일
+ */
+/* [공통] 조회 조건 영역 (25개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 스타일
+ */
+
+/* [공통] 조회폼 3칸 차지 필드 (기간 빠른선택 버튼 + 시작일 ~ 종료일처럼 폭이 넓은 필드)
+ * 역할: 4열 그리드에서 3열을 차지. 좁은 화면(≤80rem)에서는 한 행 전체 폭을 쓴다
+ */
+.form-field-triple {
+  grid-column: span 3;
+}
+
+@media (width <= 80rem) { /* 80rem=1280px (16px 기준) */
+  .form-field-triple { grid-column: 1 / -1; }
+}
+
+/* [공통] 조회폼 안의 라디오 묶음·기간 입력 묶음 (amm/map-grp, apr/box-done, cmn/help 등)
+ * 역할: .form-field 의 컨트롤 자리에 여러 입력을 한 줄로 나열(좁으면 줄바꿈). 컨트롤 높이는 표준 32px 유지
+ */
+.form-radio-list,
+.form-range {
+  display: flex; /* 플렉스 배치 */
+  flex-wrap: wrap;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 4px 8px;
+  min-width: 0; /* [주의] 삭제 금지: Flex 내부 요소가 화면 밖으로 넘치는 현상 방지 */
+}
+
+.form-range > input,
+.form-range > select {
+  flex: 1 1 130px; /* 130px 이상에서 남는 폭을 나눠 가짐 */
+  width: auto;
+  min-width: 0;
+}
+
+.form-range-sep {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+}
+
+.form-radio-list > label {
+  display: inline-flex; /* 라디오와 글자를 같은 줄에 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 4px;
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+}
+
+/* [공통] 필수 입력 표시(*) 빨강 통일 - components/form/required-marks.js 가 라벨 글자의 * 를 이 클래스로 감싼다. */
+.required-mark {
+  color: var(--color-error);
+  font-weight: 700;
+  text-decoration: none; /* abbr 기본 점선 밑줄 제거 */
+  cursor: inherit;
+}

@@ -1,0 +1,23 @@
+/* ==========================================================================
+ * File    : spec-doc.css
+ * Desc    : 개발자 명세 화면(DVP_FUNC_DOC·DVP_API_DOC) 공통 배치. 공통 모양은 developer-page 클래스를 재사용한다.
+ * 변경 내역 : 2026-12-28 func-doc.css 를 두 화면 공통으로 변경
+ ========================================================================== */
+
+/* [영역] 왼쪽 목록 · 오른쪽 상세 */
+.spec-doc__split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-lg); align-items: start; }
+
+/* [영역] 상세 정보 */
+.spec-doc__meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-sm) var(--space-md); }
+.spec-doc__meta dt { font-weight: 700; }
+.spec-doc__meta dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin: 0; overflow-wrap: anywhere; }
+.spec-doc__tab { min-width: 0; }
+.spec-doc__tab pre { overflow-x: auto; }
+.spec-doc__rule { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); }
+
+/* [영역] 목록 안 빠른 찾기: 색과 함께 굵은 글자로 표시 */
+.spec-doc .spec-doc__match td { background: var(--color-brand-soft); font-weight: 700; }
+
+@media (max-width: 1024px) {
+  .spec-doc__split { grid-template-columns: minmax(0, 1fr); }
+}

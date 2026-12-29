@@ -1,0 +1,1442 @@
+/* ==========================================================================
+ * File    : layout.css
+ * Desc    : 공통 레이아웃 및 로그인·대시보드 고유 스타일
+ * 주사용 화면: 로그인, 대시보드 및 업무 화면 전체
+ * 지원 해상도: 48rem 이하 업무 화면 단일 열; 로그인은 30rem 이하 여백 조정
+ *             48rem 초과 업무 본문은 가용 너비 사용; 넓은 표는 표 영역에서 스크롤
+ * 의존 공통 : variables.css, reset.css, typography.css, common.css
+ * 변경 내역 : 2026-12-24 - 중복 선언·빈 규칙 정리
+ *             2026-11-14 - 사용처와 상태·겹침 순서 주석 보강
+ *             2026-11-14 - 업무/관리 메뉴 분리와 헤더 공통 메뉴 패턴 적용
+ * [주의] px 직접 사용: 테두리 폭·그림자·차트 선 등 전용 토큰이 없는 시각 효과에 한정한다.
+ * 3px 테두리는 대시보드 강조선이며 굵기 토큰이 없다.
+ ========================================================================== */
+
+/* 앱은 화면 높이를 채우고 헤더와 업무 영역을 세로로 배치한다. */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.app-footer {
+  flex: 0 0 auto;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  text-align: right;
+}
+
+/* UI설명: 공통 헤더의 브랜드·세션 상태와 도구.
+ * 사용처: layout.js > .app-header.
+ * 직접 사용 확인 클래스: app-header, brand, app-title, session-status, header-tools,
+ * header-menu, header-menu-content.
+ */
+.app-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  min-height: 4.25rem;
+  flex-shrink: 0;
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 1px 0 rgb(22 75 142 / 4%);
+}
+
+.app-header [hidden] {
+  display: none;
+}
+
+.brand {
+  padding-right: var(--space-md);
+  border-right: 1px solid var(--color-border);
+  color: var(--color-brand-strong);
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.app-title {
+  margin-right: auto;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.session-status {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+/* 헤더 공통 메뉴: 검색·바로가기·알림·내 정보가 동일한 펼침 패턴을 사용한다. */
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.header-audience { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.header-audience [aria-pressed='true'] { color: var(--color-brand-strong); background: var(--color-brand-soft); font-weight: 700; }
+
+.app-header > .button,
+.header-menu > summary {
+  min-height: 2rem;
+  padding: var(--space-xs) 0.75rem;
+  border-color: transparent;
+  font-size: 0.875rem;
+}
+
+.app-header > .sidebar-toggle {
+  order: -1;
+  min-width: 5.25rem;
+  border-color: var(--color-border);
+}
+
+.area-toggle {
+  border-color: var(--color-brand) !important;
+  background: var(--color-brand-soft);
+  font-weight: 700;
+}
+
+.header-menu {
+  position: relative;
+}
+
+.header-menu > summary {
+  list-style: none;
+}
+
+.header-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-menu-content {
+  position: absolute;
+  top: calc(100% + var(--space-xs)); /* 메뉴 버튼 아래에 공통 간격을 둔다. */
+  right: 0;
+  z-index: 10; /* [주의] 사이드바(1)와 업무 본문 위에 헤더 메뉴를 표시한다. */
+  width: min(22rem, calc(100vw - 2rem)); /* 좁은 화면에서 좌우 1rem을 남긴다. */
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: 0 0.75rem 2rem rgb(22 46 79 / 16%); /* [주의] 헤더 메뉴와 본문을 분리하는 그림자; 전용 토큰 없음. */
+}
+
+.header-menu-content .form-control {
+  width: 100%;
+}
+
+.header-menu-content .muted {
+  margin: var(--space-sm) 0;
+  font-size: 0.8125rem;
+}
+
+/* 업무 본문은 가용 너비를 사용하고 넓은 표의 스크롤은 표 영역에 한정한다. */
+.app-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 0;
+  overflow: auto hidden;
+}
+
+/* [주의] layout.js: 사이드바 토글 버튼 클릭 시 sidebar-collapsed를 변경한다. */
+.sidebar-collapsed .app-layout {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+/* 사이드바는 가로 스크롤 중에도 왼쪽에 남고 메뉴는 별도로 세로 스크롤한다. */
+.app-sidebar {
+  position: sticky;
+  left: 0;
+  z-index: 1; /* [주의] 가로 스크롤 본문보다 위, 헤더 메뉴(10)보다 아래에 고정한다. */
+  overflow-y: auto;
+  padding: var(--space-lg) var(--space-md);
+  border-right: 1px solid var(--color-border);
+  background: #f9fbfe;
+}
+
+/* 직원 포털: 업무명 중심의 왼쪽 메뉴와 현재 위치를 모든 사용자 화면에 일관되게 적용한다. */
+.employee-portal .app-sidebar,
+.admin-portal .app-sidebar {
+  background: var(--color-surface);
+}
+
+/* 관리자 메뉴는 운영 영역을 선명하게 구분하고 현재 선택 위치를 강조한다. */
+.admin-portal .menu-number { display: none; }
+.admin-portal .menu-group-title { color: var(--color-brand-strong); font-size: 0.9375rem; }
+.admin-portal .menu-link { line-height: 1.6; word-break: keep-all; }
+.admin-portal .menu-link[aria-current='page'] {
+  border-left: var(--space-xs) solid var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+  font-weight: 700;
+}
+
+.employee-portal .menu-group {
+  margin-bottom: var(--space-sm);
+}
+
+.employee-portal .menu-group-title {
+  color: var(--color-brand-strong);
+  font-size: 0.9375rem;
+}
+
+.employee-portal .menu-number {
+  display: none;
+}
+
+.employee-portal .menu-link {
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.employee-portal .menu-link[aria-current='page'] {
+  border-left: var(--space-xs) solid var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+  font-weight: 700;
+}
+
+/* UI설명: 업무·관리 메뉴 그룹과 화면 링크.
+ * 사용처: layout.js > .app-sidebar.
+ * 직접 사용 확인 클래스: menu-audience-title, menu-group, menu-group-title,
+ * menu-list, menu-link, menu-label.
+ */
+.sidebar-tabs { display: flex; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.sidebar-tabs button { flex: 1 1 auto; min-width: 0; padding: 0 var(--space-xs); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); font-size: 0.8125rem; white-space: nowrap; cursor: pointer; }
+.sidebar-tabs button, .breadcrumb .button, .breadcrumb .page-help-button { height: 2rem; min-height: 2rem; padding-block: 0; }
+.sidebar-tabs button[aria-pressed='true'] { color: var(--color-brand-strong); background: var(--color-brand-soft); font-weight: 700; }
+.sidebar-filter { width: 100%; height: 2rem; margin-bottom: var(--space-md); }
+.sidebar-tree-controls { display: flex; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md) 0; border-top: 1px solid var(--color-border); }
+.sidebar-favorites h2 { font-size: .9375rem; }
+.sidebar-favorites ul { padding: 0; list-style: none; }
+.sidebar-favorites li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; }
+.sidebar-favorites li a { min-width: 0; overflow-wrap: anywhere; }
+.menu-home {
+  margin-bottom: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.menu-link.menu-home-link {
+  min-height: 2.75rem;
+  padding: var(--space-sm) 0.75rem;
+  color: var(--color-surface);
+  background: var(--color-brand-strong);
+  box-shadow: 0 0.35rem 0.75rem rgb(22 75 142 / 16%);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.menu-home-link::before {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: 0 0 0.875rem;
+  border: 2px solid currentColor;
+  border-radius: 0.1875rem;
+  content: '';
+  transform: rotate(45deg);
+  display: none;
+}
+
+
+.menu-link.menu-home-link:hover,
+.menu-link.menu-home-link:focus-visible,
+.menu-link.menu-home-link[aria-current='page'] {
+  color: var(--color-surface);
+  background: var(--color-brand-hover);
+}
+
+.menu-audience-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 var(--space-xs) var(--space-sm);
+}
+
+.menu-audience-kicker {
+  color: var(--color-accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.menu-audience-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.menu-group {
+  margin-bottom: var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+}
+
+.menu-group[open] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 0.125rem 0.5rem rgb(28 57 90 / 5%);
+}
+
+.menu-group-title,
+.menu-section-title {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.menu-group-title::-webkit-details-marker,
+.menu-section-title::-webkit-details-marker {
+  display: none;
+}
+
+.menu-group-title::before,
+.menu-section-title::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 0.5rem;
+  border-right: 1.5px solid currentColor; /* [주의] 접기 화살표의 얇은 선; 두께 토큰 없음. */
+  border-bottom: 1.5px solid currentColor; /* 위 선과 같은 두께로 화살표를 구성한다. */
+  content: '';
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.menu-group[open] > .menu-group-title::before,
+.menu-section[open] > .menu-section-title::before {
+  transform: rotate(45deg);
+}
+
+.menu-group-title:hover,
+.menu-section-title:hover {
+  color: var(--color-brand);
+  background: var(--color-selected);
+}
+
+.menu-section {
+  margin: 0 var(--space-sm) var(--space-xs);
+  border-top: 1px solid #edf1f6;
+}
+
+.menu-section-title {
+  min-height: 2.25rem;
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.menu-section-title::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-basis: 0.375rem;
+}
+
+.menu-number {
+  flex: 0 0 auto;
+  color: var(--color-accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.menu-count {
+  flex: 0 0 auto;
+  padding: 0 var(--space-xs);
+  border-radius: 999px; /* [주의] 메뉴 건수 배지의 알약 모양을 유지한다; 전용 토큰 없음. */
+  color: var(--color-text-secondary);
+  background: var(--color-brand-soft);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-list {
+  margin: 0;
+  padding: 0 0 var(--space-xs) var(--space-md);
+  list-style: none;
+}
+
+.menu-link {
+  display: flex;
+  min-height: 2.375rem;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.menu-link-pending {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* [주의] layout.js: 라우트 변경 시 현재 메뉴 링크의 aria-current를 갱신한다. */
+a.menu-link:hover,
+a.menu-link:focus-visible,
+a.menu-link[aria-current='page'] {
+  color: var(--color-brand);
+  background: var(--color-selected);
+}
+
+.menu-link[aria-current='page'] {
+  box-shadow: inset 3px 0 var(--color-brand);
+  font-weight: 700;
+}
+
+.menu-hint {
+  margin-top: var(--space-md);
+  color: var(--color-text-secondary);
+}
+
+/* 48rem 이하: 헤더 도구를 한 행 아래로 옮긴다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  .header-tools {
+    width: 100%;
+  }
+
+  .header-menu {
+    position: static;
+  }
+
+  .header-menu-content {
+    right: var(--space-md);
+    left: var(--space-md);
+    top: auto;
+    width: auto;
+  }
+}
+
+/* UI설명: 독립 스크롤 본문과 현재 위치.
+ * 사용처: layout.js > .app-layout.
+ * 직접 사용 확인 클래스: app-content, breadcrumb.
+ */
+.app-content {
+  grid-column: 2;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 8px 8px var(--space-xl);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.breadcrumb-path { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* 본문 바로가기 링크는 키보드 포커스를 받을 때 표시한다. */
+.skip-link {
+  position: fixed;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  z-index: 10; /* [주의] 키보드 포커스 시 사이드바(1)와 본문 위에 바로가기를 표시한다. */
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* 48rem 이하: 메뉴를 콘텐츠 위에 배치한다. 헤더 및 대시보드와 같은 모바일 분기다. */
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  .app-layout,
+  .sidebar-collapsed .app-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .app-sidebar {
+    position: static;
+    max-height: 9rem;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .app-content {
+    grid-column: auto;
+    min-width: 0;
+    padding: var(--space-sm);
+  }
+}
+
+/* UI설명: 로그인 전용 색상과 공통 레이아웃 조정.
+ * 사용처: layout.js의 로그인 라우트 및 login.js > .login-page.
+ * 직접 사용 확인 클래스: login-mode, login-page, login-brand, login-card, login-field,
+ * login-input, login-submit, login-message.
+ * [주의] layout.js: 라우트 변경 시 login-mode를 설정·해제한다.
+ */
+.login-mode {
+  --login-navy: #1b2b48;
+  --login-blue: #2458d3;
+  --login-muted: #68778c;
+  --login-border: #dce3ed;
+}
+
+/* 로그인 시 업무용 헤더와 메뉴를 숨기고 독립 화면으로 표시한다. */
+.login-mode .app-header,
+.login-mode .app-sidebar,
+.login-mode .breadcrumb {
+  display: none;
+}
+
+.login-mode .app-layout {
+  display: block;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 0%, #e8f0ff 0%, transparent 42%), #f5f7fb;
+}
+
+.login-mode .app-content {
+  min-width: 0;
+  min-height: 100%;
+  overflow: visible;
+}
+
+/* UI설명: 로그인 본문과 브랜드 영역. 사용처: login.js > .login-page.
+ * 직접 사용 확인 클래스: login-brand, login-brand-mark,
+ * login-brand-title, login-brand-subtitle.
+ */
+.login-page {
+  display: grid;
+  min-height: 100dvh;
+  color: var(--login-navy);
+}
+
+
+.login-outro {
+  align-self: start;
+}
+
+
+.login-brand-mark {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 0 1.25rem;
+  border-radius: 1.1rem;
+  color: #fff;
+  background: linear-gradient(145deg, #4078ee, #1645bd);
+  box-shadow: 0 8px 18px rgb(36 88 211 / 24%); /* [주의] 브랜드 마크 강조 그림자; 전용 토큰 없음. */
+  font-family: system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  place-items: center;
+}
+.login-brand-mark img { width: 2.25rem; height: 2.25rem; }
+
+.login-brand p {
+  margin: 0;
+}
+
+.login-brand-title {
+  margin-top: 0.2rem !important; /* [주의] 더 구체적인 .login-brand p 여백 초기화보다 우선한다. */
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.login-brand-subtitle {
+   /* [주의] 더 구체적인 .login-brand p 여백 초기화보다 우선한다. */
+  font-weight: 600;
+}
+
+/* [주의] 공통 패널을 로그인 카드의 크기와 시각 스타일로 조정한다. */
+.login-card {
+  padding: 2.25rem 2.5rem 1.75rem;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+   /* [주의] 로그인 카드와 배경의 분리; 전용 토큰 없음. */
+}
+
+.login-card-heading {
+  margin-bottom: 1.25rem;
+}
+
+.login-card h1 {
+  margin: 0.2rem 0 0.2rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.05em;
+}
+
+.login-card-heading p {
+  color: var(--login-muted);
+  font-size: 0.875rem;
+}
+
+.login-notice {
+  margin: 0 0 1rem;
+  border: 1px solid var(--login-border);
+  border-radius: 0.55rem;
+  color: #405b83;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.login-sso {
+  width: 100%;
+  min-height: 3.3rem;
+}
+
+.login-sso-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.login-sso-toggle {
+  color: var(--login-muted);
+  font-size: 0.8125rem;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  color: var(--login-muted);
+  font-size: 0.8125rem;
+}
+
+.login-divider::before,
+.login-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--login-border);
+  content: '';
+}
+
+/* UI설명: 인증 연동 안내 및 입력 필드.
+ * 사용처: login.js > 로그인 카드.
+ * 직접 사용 확인 클래스: login-integration, login-field, login-input, login-password-wrap.
+ */
+.login-integration {
+  margin: 0.5rem 0 0;
+  color: var(--login-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* UI설명 : 로그인 레이블과 입력 항목을 세로로 배치한다.
+ * 사용처: 로그인 화면 아이디와 비밀번호.
+ * 직접 사용 확인 클래스: .login-field, .login-input, .login-password-wrap.
+ */
+.login-field {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.login-field + .login-field {
+  margin-top: 1.1rem;
+}
+
+.login-field label {
+  display: block;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* [주의] 공통 입력 컨트롤을 로그인 화면에 맞게 조정한다.
+ * login.js: 로그인 제출 검증 시 aria-invalid를 갱신한다.
+ */
+.login-input {
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--login-border);
+  border-radius: 0.55rem;
+  color: var(--login-navy);
+}
+
+.login-input::placeholder {
+  color: #9aa6b5;
+}
+
+.login-input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+/* 비밀번호 표시 버튼이 입력 내용과 겹치지 않도록 오른쪽 여백을 확보한다. */
+.login-password-wrap {
+  position: relative;
+}
+
+.login-password-wrap .login-input {
+  padding-right: 4.5rem;
+}
+
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  padding: 0.35rem;
+  color: var(--login-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transform: translateY(-50%);
+}
+
+/* UI설명: 검증 메시지 및 아이디 저장 선택.
+ * 사용처: login.js > 로그인 폼.
+ * 직접 사용 확인 클래스: login-message, login-remember-group, login-remember.
+ */
+.login-message:not(:empty) {
+  margin-top: 0.85rem;
+  color: var(--color-error);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.login-remember-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 1.25rem 0;
+}
+
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #536176;
+  font-size: 0.8125rem;
+}
+
+.login-remember input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--login-blue);
+}
+
+/* [주의] 공통 버튼을 로그인 제출 버튼 크기와 색상으로 조정한다. */
+.login-submit {
+  width: 100%;
+  min-height: 3.3rem;
+  border-color: var(--login-blue);
+  border-radius: 0.55rem;
+  background: var(--login-blue);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.login-submit:hover {
+  background: #1948ba;
+}
+
+/* UI설명: 계정 찾기 및 재설정 안내.
+ * 사용처: login.js > 로그인 도움말.
+ * 직접 사용 확인 클래스: login-help, login-help-button, login-help-divider, login-help-message.
+ */
+.login-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.login-help-button {
+  padding: 0.25rem 0;
+  color: var(--login-muted);
+  font-size: 0.8125rem;
+}
+
+.login-help-button:hover,
+.login-password-toggle:hover {
+  color: var(--login-blue);
+}
+
+.login-help-divider {
+  width: 1px;
+  height: 0.8rem;
+  background: var(--login-border);
+}
+
+.login-help-message:not(:empty) {
+  margin-top: 0.8rem;
+  color: #536176;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* UI설명: 로그인 화면 하단 안내.
+ * 사용처: login.js > .login-page.
+ * 직접 사용 확인 클래스: login-security-note, login-copyright.
+ */
+.login-security-note {
+  margin-top: 1.5rem;
+  color: #78879b;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.login-copyright {
+  margin-top: 1.1rem;
+  color: #a0abba;
+  font-family: system-ui, sans-serif;
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+/* 30rem 이하: 로그인 카드 여백을 축소한다. 분기점 선정 근거는 확인 필요. */
+@media (width <= 30rem) { /* 30rem=480px (16px 기준) */
+  .login-page {
+    padding-top: 2.5rem;
+  }
+
+  .login-card {
+    padding: 1.75rem 1.4rem 1.5rem;
+  }
+}
+
+/* 통합 로그인: 헤더, 안내, 인증, 푸터의 2단 구성. */
+.login-mode .app-content { padding: 0; }
+.login-page {
+  grid-template-columns: minmax(0, 760fr) minmax(0, 680fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-items: center;
+  justify-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: var(--color-surface);
+}
+.login-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 1rem 5%;
+  border-bottom: 1px solid var(--login-border);
+}
+.login-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--login-navy);
+  text-decoration: none;
+}
+.login-header-logo { width: 1.85rem; height: 1.85rem; }
+.login-header-subtitle { flex: 1; color: var(--login-muted); font-size: .75rem; }
+.login-header-tools { display: flex; align-items: center; gap: .75rem; }
+.login-language {
+  min-height: 2rem;
+  padding: .35rem 2rem .35rem .75rem;
+  border: 1px solid var(--login-border);
+  border-radius: .45rem;
+  color: var(--login-navy);
+  background: var(--color-surface);
+  font-size: .8125rem;
+}
+.login-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 5%;
+  color: #174a88;
+  background: #eaf3ff;
+  border-bottom: 1px solid #c8dcf8;
+  font-size: .875rem;
+}
+.login-banner[hidden] { display: none; }
+.login-banner p { margin: 0; }
+.login-banner-close { flex: none; color: #174a88; }
+.login-intro { align-self: stretch; width: 100%; padding: clamp(2rem, 7vw, 6rem); background: #f0f5ff; }
+.login-brand { margin-bottom: 3rem; text-align: left; }
+.login-brand-title { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.35; }
+.login-brand-subtitle { margin-top: 1rem !important; color: #536176; font-family: inherit; font-size: 1rem; letter-spacing: 0; line-height: 1.7; }
+.login-notice { width: 100%; max-width: 38rem; padding: 1.25rem; background: var(--color-surface); }
+.login-notice h2 { margin: 0 0 .8rem; font-size: 1rem; }
+.login-notice p { margin: .5rem 0; line-height: 1.6; }
+.login-notice-list { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.login-notice-list li { line-height: 1.5; overflow-wrap: anywhere; }
+.login-card { justify-self: center; width: min(100% - 3rem, 26.25rem); margin: 3rem 0; border: 0; box-shadow: none; }
+.login-card-heading { text-align: left; }
+.login-help { flex-wrap: wrap; }
+.login-outro { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 5%; border-top: 1px solid var(--login-border); color: var(--login-muted); font-size: .75rem; }
+.login-copyright { margin: 0; }
+.login-help-drawer { width: min(26rem, 100%); max-width: none; height: 100%; max-height: none; margin: 0 0 0 auto; padding: 2rem; border: 0; line-height: 1.7; }
+.login-help-drawer::backdrop { background: rgb(0 0 0 / 45%); }
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  .login-page { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; }
+  .login-header, .login-banner, .login-outro { grid-column: 1; }
+  .login-header { order: 0; }
+  .login-banner { order: 0; }
+  .login-card { order: 1; }
+  .login-intro { order: 2;
+  padding: 2rem 1.5rem;
+}
+  .login-outro { order: 3;
+  flex-wrap: wrap;
+}
+  .login-header-subtitle { display: none; }
+  .login-header-tools { margin-left: auto; }
+  .login-brand { margin-bottom: 1.5rem; }
+  .login-card { width: min(100% - 2rem, 26.25rem); margin: 1.5rem 0; padding: 1.5rem; }
+}
+
+/* UI설명: 대시보드 검색·통계·차트 및 바로가기.
+ * 사용처: dashboard.js > .dashboard.
+ * 직접 사용 확인 클래스: dashboard, dashboard-heading, dashboard-controls, dashboard-stats,
+ * dashboard-stat, dashboard-panel, dashboard-widget-state, dashboard-shortcuts.
+ */
+.dashboard {
+  width: 100%;
+  max-width: 100rem;
+  margin: 0 auto;
+}
+
+.dashboard-heading,
+.dashboard-controls,
+.dashboard-usage,
+.dashboard-chart-labels {
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-heading,
+.dashboard-chart-labels {
+  justify-content: space-between;
+}
+
+.dashboard-heading {
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  border: 1px solid var(--color-border);
+  border-left: var(--space-xs) solid var(--color-brand);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(110deg, var(--color-brand-soft), var(--color-surface));
+}
+
+.dashboard-heading h1 {
+  margin: var(--space-sm) 0;
+  color: var(--color-text-primary);
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+}
+
+.dashboard-eyebrow {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.dashboard-heading .muted {
+  margin: 0;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+/* 관리자 홈: 안내 문구와 권한별 업무 진입을 분리한다. */
+.landing-welcome-note {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 13rem;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.landing-welcome-note strong {
+  color: var(--color-brand-strong);
+}
+
+.landing-welcome-note span {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.landing-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.landing-action {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  text-decoration: none;
+}
+
+.landing-action > span {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.landing-action .landing-action-more {
+  margin-top: var(--space-sm);
+  color: var(--color-brand-strong);
+  font-weight: 700;
+}
+
+.landing-action:hover,
+.landing-action:focus-visible {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.landing-preview > summary {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.landing-preview .dashboard-controls {
+  margin-top: var(--space-md);
+}
+
+.dashboard-controls {
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.dashboard-updated {
+  margin-right: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* 예시 데이터 안내, 메뉴 검색 및 동작 결과 메시지. */
+.dashboard-sample {
+  margin: var(--space-md) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+/* 대시보드의 조회 도구를 묶어 주요 현황이 첫 화면에서 밀려나지 않게 한다. */
+.dashboard-status .dashboard-sample {
+  margin: 0;
+}
+
+.dashboard-status .dashboard-controls {
+  margin-top: var(--space-sm);
+}
+
+.dashboard--overview .dashboard-heading {
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-md);
+}
+
+.dashboard--overview .dashboard-stat {
+  padding: var(--space-md);
+}
+
+.dashboard-unavailable {
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  line-height: 1.6;
+}
+
+.dashboard-search,
+.dashboard-search-results:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.dashboard-search input {
+  min-width: 0;
+}
+
+.dashboard-search-results a {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-control);
+  background: var(--color-selected);
+}
+
+.dashboard-feedback:not(:empty) {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-selected);
+}
+
+/* 공통 카드 그리드를 사용하며 대시보드에서는 카드 최소 너비만 조정한다. */
+.dashboard-body {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.dashboard-columns {
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.dashboard-columns-wide {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* 대시보드 통계 카드와 패널의 화면별 강조. */
+.dashboard-stat {
+  min-width: 0;
+  padding: var(--space-lg);
+  border-top: 3px solid var(--color-brand);
+}
+
+/* [주의] dashboard.js: 잠긴 사용자 수가 양수일 때 is-attention을 부여한다. */
+.dashboard-stat.is-attention {
+  border-top-color: var(--color-error);
+}
+
+.dashboard-stat.is-attention .dashboard-stat-value {
+  color: var(--color-error);
+}
+
+.dashboard-stat-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.dashboard-stat-link:hover,
+.dashboard-stat-link:focus-visible {
+  border-color: var(--color-brand);
+  box-shadow: 0 0.5rem 1.25rem rgb(28 73 129 / 12%);
+  transform: translateY(-2px); /* [주의] 카드 호버 강조 이동량; 전용 토큰 없음. */
+}
+
+.dashboard-stat h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.dashboard-stat-value {
+  margin: var(--space-sm) 0;
+  color: var(--color-brand);
+  font-size: 1.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-stat-description {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.dashboard-panel {
+  min-width: 0;
+}
+
+.dashboard-panel .panel-heading {
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.dashboard-panel .panel-heading h2 {
+  font-size: 1rem;
+}
+
+.dashboard-widget-state {
+  display: grid;
+  min-height: 8rem;
+  place-items: center;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* [주의] dashboard.js: 위젯 로딩 실패 시 is-error를 렌더링한다. */
+.dashboard-widget-state.is-error {
+  color: var(--color-error);
+}
+
+.dashboard-load-error {
+  display: grid;
+  justify-items: center;
+}
+
+.dashboard-skeleton {
+  min-height: 8.5rem;
+  background: linear-gradient(
+    100deg,
+    var(--color-surface) 20%,
+    var(--color-background) 40%,
+    var(--color-surface) 60%
+  );
+  background-size: 200% 100%;
+  animation: dashboard-loading 1.2s ease-in-out infinite;
+}
+
+@keyframes dashboard-loading {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* UI설명: 접속 추이 SVG의 격자·선과 축 레이블.
+ * 사용처: dashboard.js > 접속 추이 위젯.
+ * 직접 사용 확인 클래스: dashboard-trend, dashboard-trend-line, dashboard-chart-labels.
+ */
+.dashboard-trend {
+  height: 8rem;
+  background: repeating-linear-gradient(to top, var(--color-border) 0 1px, transparent 1px 25%); /* [주의] 1px 격자선; 폭 토큰 없음. */
+}
+
+.dashboard-trend svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dashboard-trend-line {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.dashboard-chart-labels {
+  margin-top: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* UI설명: 시스템별 사용 현황 도넛 차트와 범례.
+ * 사용처: dashboard.js > 사용 현황 위젯.
+ * 직접 사용 확인 클래스: dashboard-usage, dashboard-donut, dashboard-legend, dashboard-legend-color.
+ */
+.dashboard-usage {
+  justify-content: center;
+  gap: var(--space-xl);
+  min-height: 9rem;
+}
+
+.dashboard-donut {
+  display: grid;
+  width: 8rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--color-brand) 0 55%, #5d8dcc 55% 85%, #cbd9ed 85%);
+}
+
+.dashboard-donut span {
+  display: grid;
+  width: 65%;
+  height: 65%;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.dashboard-legend {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.dashboard-legend-color {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: 0 0 0.75rem;
+  border-radius: 50%;
+}
+
+/* UI설명: 자주 쓰는 메뉴와 공지·도움말.
+ * 사용처: dashboard.js > 대시보드 하단 위젯.
+ * 직접 사용 확인 클래스: dashboard-shortcuts, dashboard-shortcut, dashboard-notices.
+ */
+/* dashboard-help의 현재 사용처는 확인 필요. */
+.dashboard-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.dashboard-shortcut {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  text-decoration: none;
+}
+
+.dashboard-shortcut strong {
+  color: var(--color-brand-strong);
+  font-size: 0.9375rem;
+}
+
+.dashboard-shortcut span {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.dashboard-shortcut:hover,
+.dashboard-shortcut:focus-visible {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.dashboard-favorites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.dashboard-favorite {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.dashboard-favorite:hover,
+.dashboard-favorite:focus-visible {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.dashboard-notices li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.dashboard-notice-category {
+  color: var(--color-brand);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.dashboard-help {
+  display: grid;
+  gap: var(--space-md);
+}
+
+/* 대시보드 하단 저작권 표시. */
+.dashboard-footer {
+  margin-top: var(--space-lg);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* 48rem 이하: 공통 레이아웃과 같은 모바일 분기에서 차트와 패널을 세로로 배치한다. */
+@media (width <= 48rem) { /* 48rem=768px (16px 기준) */
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-controls,
+  .dashboard-updated {
+    width: 100%;
+  }
+
+  .dashboard-columns,
+  .dashboard-columns-wide,
+  .landing-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-welcome-note {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-stats,
+  .dashboard-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-usage {
+    flex-wrap: wrap;
+  }
+}
+
+@media (width <= 30rem) { /* 30rem=480px (16px 기준) */
+  .dashboard-heading {
+    padding: var(--space-lg);
+  }
+
+  .dashboard-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

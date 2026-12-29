@@ -1,0 +1,74 @@
+/* ==========================================================================
+ * File    : typography.css
+ * Desc    : 본문, 제목, 링크 및 키보드 포커스의 기본 스타일 정의
+ * 주사용 화면: 로그인, 대시보드 및 업무 화면 전체
+ * 지원 해상도: 모든 화면 너비에 적용; 별도 분기 없음
+ * 의존 공통 : variables.css, reset.css
+ * 변경 내역 : 2026-11-14 - 적용 범위와 접근성 값의 근거 주석 보강
+ *             2026-11-12 - 메뉴 경로와 중복되는 제목의 접근성 스타일 추가
+ ========================================================================== */
+
+/* UI설명: 문서 기본 표현과 접근성. 사용처: common.js의 전체 화면.
+ * 직접 사용 확인 클래스: page-title-visually-hidden (업무 화면의 h1).
+ */
+body {
+  font-family: var(--font-family-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-background);
+}
+
+/* 문서 제목과 본문 단락의 기본 간격. */
+h1 {
+  margin-bottom: var(--space-md);
+  font-size: 1.625rem;
+}
+
+/* 경로에 표시된 제목은 시각적으로 숨기고 화면 전환 시 접근 가능한 제목으로 유지한다. */
+.page-title-visually-hidden,
+.visually-hidden {
+  position: absolute;
+  width: 1px; /* 접근성용 최소 영역; 해당 크기 토큰 없음 */
+  height: 1px; /* 위와 동일하게 화면 표시를 최소화 */
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+h2 {
+  margin-bottom: var(--space-sm);
+  font-size: 1.0625rem;
+}
+
+p + p {
+  margin-top: var(--space-sm);
+}
+
+/* 링크와 키보드 포커스는 공통 색상으로 표시한다. */
+a {
+  color: var(--color-brand);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand); /* 키보드 포커스 가시성; 두께 토큰 없음 */
+  outline-offset: 3px; /* 요소 테두리와 포커스 구분; 간격 토큰과 용도 다름 */
+}
+
+/* 화면 전환 뒤 읽기 위치를 알리는 제목은 탭 순서에 없으므로 시각 테두리를 표시하지 않는다. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* 비활성화된 버튼에는 클릭 가능한 커서를 표시하지 않는다. */
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+@font-face {
+  font-family: Pretendard;
+  src: url('../../fonts/Pretendard.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}

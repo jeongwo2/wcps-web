@@ -1,0 +1,463 @@
+/* ==========================================================================
+ * File    : pages/msg-tpl.css
+ * Desc    : 메시지 템플릿 관리 화면의 제목·탭·목록·편집 레이아웃
+ * 주사용 화면: 메시지 템플릿 관리(CSM) - pages/csm/msg-tpl.html
+ * 의존 공통 : base/variables.css 토큰, components/common.css(.button·.search-box·.panel 등 공통 컴포넌트). common.css 의 @import 순서로 로드된다
+ * 변경 내역 : 2026-12-24 - 파일 머리 주석·클래스 사용 색인 추가
+ * [주의] 이 화면 전용 클래스만 둔다. 다른 화면에서도 쓰는 규칙은 components/ 로 승격한다(docs/css-standardization.md).
+ * [클래스 색인] 아래 "클래스 사용 색인" 주석에 패밀리별 사용처(공통 JS 컴포넌트·화면 JS·HTML)를 적었다.
+ ========================================================================== */
+/* [클래스 사용 색인] 이 파일 전체
+ * (자동 조사: JS·HTML 에 클래스명이 문자열로 등장하는 파일 기준. 템플릿 조합으로 만드는 동적 클래스는 누락될 수 있다 [확인 필요])
+ * 패밀리(클래스 수)  사용처(컴포넌트=공통 JS, 화면=화면 JS, HTML)  | 루트 클래스의 배치
+ *  .msg-tpl-*  (57개)  [화면] pages/csm/msg-tpl-screen.js  | .msg-tpl-page
+ *  .form-*  (2개)  [컴포넌트] components/kit/admin-kit.js, [컴포넌트] components/form/form-field.js, [컴포넌트] components/kit/matrix-kit.js 외 69
+ *  .button-*  (1개)  [컴포넌트] common/dom.js, [컴포넌트] components/kit/admin-kit.js, [컴포넌트] components/form/button.js 외 79
+ */
+
+/* [알림 템플릿 관리] 화면 전체 레이아웃 컨테이너 (csm/msg-tpl-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.msg-tpl-page {
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: 130rem;
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+  margin: 0 auto; /* 가로 중앙 정렬 */
+  color: var(--color-text);
+}
+/* [알림 템플릿 관리] 제목 영역 외 12개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 배치 플렉스 */
+.msg-tpl-heading,
+.msg-tpl-tabs,
+.msg-tpl-search-actions,
+.msg-tpl-list-heading,
+.msg-tpl-list-actions,
+.msg-tpl-editor-header,
+.msg-tpl-channel-tabs,
+.msg-tpl-send-mode,
+.msg-tpl-variable-bar,
+.msg-tpl-editor-actions,
+.msg-tpl-editor-actions-left,
+.msg-tpl-editor-actions-right,
+.msg-tpl-config-actions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+}
+/* [알림 템플릿 관리] 제목 영역 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격·크기·글자 */
+.msg-tpl-heading {
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 44px;
+  font-size: .8125rem;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 색·테두리 */
+.msg-tpl-screen-id { color: var(--color-text-secondary); }
+/* [알림 템플릿 관리] 탭 (csm/msg-tpl-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.msg-tpl-tabs {
+  min-height: 40px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 8px;
+}
+/* [알림 템플릿 관리] 탭 외 1개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.msg-tpl-tab,
+.msg-tpl-channel-tab {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border: 0;
+  border-radius: 6px 6px 0 0; /* 모서리 둥글게 */
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer; /* 클릭 가능 표시 */
+}
+/* [알림 템플릿 관리] 탭 (csm/msg-tpl-screen.js)
+ * 역할: 색·테두리·글자 */
+.msg-tpl-tab[aria-selected="true"] {
+  border-bottom: 2px solid var(--color-brand);
+  color: var(--color-brand);
+  font-weight: 700;
+}
+/* [알림 템플릿 관리] 조회 조건 영역 (csm/msg-tpl-screen.js)
+ * 역할: 여백·색·테두리 */
+.msg-tpl-search-box {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기·색·테두리 */
+.msg-tpl-search-grid .form-control,
+.msg-tpl-editor .form-control,
+.msg-tpl-config-card .form-control {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드 */
+.msg-tpl-workspace {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: minmax(300px, 420px) minmax(0, 800px);
+  gap: 8px;
+  align-items: start;
+}
+/* [알림 템플릿 관리] 목록 외 1개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 크기 */
+.msg-tpl-list-panel,
+.msg-tpl-editor-panel { min-width: 0; }
+/* [알림 템플릿 관리] 제목 영역 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격·크기·여백·색·테두리 */
+.msg-tpl-list-heading {
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+/* [알림 템플릿 관리] 작업 버튼 영역 (csm/msg-tpl-screen.js)
+ * 역할: 기타 */
+.msg-tpl-list-actions { flex-shrink: 0; }
+/* [알림 템플릿 관리] 건수 표시 (csm/msg-tpl-screen.js)
+ * 역할: 글자 */
+.msg-tpl-count { font-weight: 700; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 크기 */
+.msg-tpl-grid { min-height: 420px; }
+/* [알림 템플릿 관리] 탭 외 1개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.msg-tpl-table,
+.msg-tpl-history-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .8125rem;
+}
+.msg-tpl-table th,
+.msg-tpl-table td,
+.msg-tpl-history-table th,
+.msg-tpl-history-table td {
+  height: 38px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: left;
+}
+/* [알림 템플릿 관리] 탭 (csm/msg-tpl-screen.js)
+ * 역할: 위치 sticky·색·테두리 */
+.msg-tpl-table th {
+  position: sticky; /* 스크롤 시 고정 */
+  top: 0;
+  background: var(--color-surface);
+  z-index: 2;
+}
+.msg-tpl-table tbody tr { cursor: pointer; }
+/* [공통] 입력 항목 (13개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리 */
+.msg-tpl-table tbody tr.is-selected {
+  background: var(--color-selected);
+  box-shadow: inset 3px 0 var(--color-brand);
+}
+/* [알림 템플릿 관리 외 1개 화면] 요소 스타일 (csm/msg-tpl-screen.js 외 1)
+ * 역할: 색·테두리 */
+.msg-tpl-table tbody tr.is-disabled { color: var(--color-text-secondary); opacity: .65; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 색·테두리·글자 */
+.msg-tpl-urgent { color: var(--color-error); font-weight: 700; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 크기 */
+.msg-tpl-editor { min-height: 520px; }
+/* [알림 템플릿 관리] 제목 영역 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격·크기·여백·색·테두리 */
+.msg-tpl-editor-header {
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드·여백·색·테두리 */
+.msg-tpl-basic-grid {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  gap: 10px 20px;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 배치 그리드·크기·여백 */
+.msg-tpl-basic-grid .form-field,
+.msg-tpl-code-field .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center; /* 세로 중앙 정렬 */
+  margin: 0;
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+}
+/* [알림 템플릿 관리] 입력 항목 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드 */
+.msg-tpl-code-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+/* [알림 템플릿 관리] 입력 항목 외 1개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 배치 플렉스·여백·색·테두리 */
+.msg-tpl-radio-field,
+.msg-tpl-channel-checks {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.msg-tpl-radio-field legend,
+.msg-tpl-channel-checks legend {
+  width: 80px;
+  float: left;
+  font-size: .8125rem;
+  font-weight: 700;
+}
+/* [알림 템플릿 관리] 요소 스타일 외 1개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 배치 인라인 플렉스·여백·글자 */
+.msg-tpl-radio-option,
+.msg-tpl-check-field {
+  display: inline-flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 4px;
+  margin: 0;
+  font-size: .8125rem;
+}
+.msg-tpl-radio-option input,
+.msg-tpl-check-field input { width: 16px; height: 16px; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 배치 플렉스·크기·글자 */
+.msg-tpl-recent {
+  grid-column: 1 / -1;
+  display: flex; /* 플렉스 배치 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  align-items: center; /* 세로 중앙 정렬 */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  font-size: .8125rem;
+}
+/* [알림 템플릿 관리] 탭 (csm/msg-tpl-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.msg-tpl-channel-tabs {
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+/* [알림 템플릿 관리] 탭 (csm/msg-tpl-screen.js)
+ * 역할: 여백·색·테두리 */
+.msg-tpl-channel-tab {
+  border-radius: 6px; /* 모서리 둥글게 */
+  border: 1px solid transparent;
+  padding: 0 10px;
+}
+.msg-tpl-channel-tab[aria-selected="true"] {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  font-weight: 700;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 색·테두리 */
+.msg-tpl-channel-tab.is-off { color: var(--color-text-secondary); background: #f3f4f6; }
+/* [알림 템플릿 관리] 영역 패널 (csm/msg-tpl-screen.js)
+ * 역할: 크기·여백 */
+.msg-tpl-channel-panel { min-height: 280px; padding: 12px; }
+/* [알림 템플릿 관리] 본문 영역 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드 */
+.msg-tpl-channel-body { display: grid; gap: 10px; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격 */
+.msg-tpl-send-mode { flex-wrap: wrap; }
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 배치 그리드·여백 */
+.msg-tpl-send-mode .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 110px minmax(0, 180px);
+  gap: 8px;
+  align-items: center; /* 세로 중앙 정렬 */
+  margin: 0;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격 */
+.msg-tpl-variable-bar { flex-wrap: wrap; }
+/* [알림 템플릿 관리] 상태 표시 (csm/msg-tpl-screen.js)
+ * 역할: 크기·색·테두리 */
+.msg-tpl-variable-chip {
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+/* [알림 템플릿 관리] 입력 항목 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드·여백 */
+.msg-tpl-body-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin: 0;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 크기 */
+.msg-tpl-textarea { height: auto !important; min-height: 150px; resize: vertical; }
+/* [알림 템플릿 관리] 건수 표시 (csm/msg-tpl-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.msg-tpl-byte-count { margin: 0 0 0 88px; color: var(--color-text-secondary); font-size: .75rem; }
+/* [공통] 요소 스타일 (10개 파일: 화면 amm/map-grp-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리·글자 */
+.msg-tpl-byte-count.is-error { color: var(--color-error); font-weight: 700; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 여백·색·테두리 */
+.msg-tpl-off-warning { margin: 0; color: var(--color-error); }
+/* [알림 템플릿 관리] 작업 버튼 영역 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격·크기·여백·색·테두리 */
+.msg-tpl-editor-actions {
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 56px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border);
+}
+/* [알림 템플릿 관리] 작업 버튼 영역 외 1개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격 */
+.msg-tpl-editor-actions-left,
+.msg-tpl-editor-actions-right { flex-wrap: wrap; }
+/* [알림 템플릿 관리] 작업 버튼 영역 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격 */
+.msg-tpl-editor-actions-right { justify-content: flex-end; }
+/* [알림 템플릿 관리] 화면 전체 레이아웃 컨테이너 (csm/msg-tpl-screen.js)
+ * 역할: 크기·여백 */
+.msg-tpl-pager { min-height: 48px; padding: 8px 12px; }
+/* [알림 템플릿 관리] 빈 목록 안내 외 2개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.msg-tpl-empty,
+.msg-tpl-empty-editor,
+.msg-tpl-error {
+  margin: 20px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+/* [알림 템플릿 관리] 빈 목록 안내 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드·크기 */
+.msg-tpl-empty-editor { min-height: 300px; display: grid; place-items: center; }
+/* [알림 템플릿 관리] 팝업 외 2개 클래스 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드 */
+.msg-tpl-modal-grid,
+.msg-tpl-preview-sample,
+.msg-tpl-config-grid {
+  display: grid; /* 그리드 배치 */
+  gap: 12px;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격 */
+.msg-tpl-preview-sample { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 배치 그리드·여백 */
+.msg-tpl-preview-sample .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center; /* 세로 중앙 정렬 */
+  margin: 0;
+}
+/* [알림 템플릿 관리] 본문 영역 (csm/msg-tpl-screen.js)
+ * 역할: 크기·여백·색·테두리 */
+.msg-tpl-preview-body {
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: #f8fafc;
+}
+.msg-tpl-preview-body pre { white-space: pre-wrap; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 배치 플렉스·크기·여백 */
+.msg-tpl-test-target {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  min-height: 32px; /* 컨트롤 표준 높이 32px */
+  margin: 0;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 크기·동작·넘침 */
+.msg-tpl-history { max-height: 320px; overflow: auto; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 크기 */
+.msg-tpl-channel-view { min-height: 520px; }
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격·여백 */
+.msg-tpl-config-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2열 그리드 */
+  margin-top: 8px;
+}
+/* [알림 템플릿 관리] 요약·통계 카드 (csm/msg-tpl-screen.js)
+ * 역할: 여백 */
+.msg-tpl-config-card { padding: 12px; }
+.msg-tpl-config-card h2 { margin: 0 0 12px; font-size: 1rem; }
+/* [공통] 입력 폼 (58개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 배치 그리드·여백 */
+.msg-tpl-config-card .form-field {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center; /* 세로 중앙 정렬 */
+  margin: 4px 0;
+}
+/* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격 */
+.msg-tpl-config-line {
+  grid-template-columns: 120px 32px !important;
+  justify-content: start;
+}
+/* [알림 템플릿 관리] 작업 버튼 영역 (csm/msg-tpl-screen.js)
+ * 역할: 정렬·간격·여백 */
+.msg-tpl-config-actions { justify-content: flex-end; margin-top: 12px; }
+/* [알림 템플릿 관리] 안내 문구 (csm/msg-tpl-screen.js)
+ * 역할: 배치 그리드 */
+.msg-tpl-help { display: grid; gap: 8px; }
+/* [공통] 버튼·링크 (82개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 기타 */
+.msg-tpl-help .button { justify-self: end; }
+@media (width <= 64rem) {
+  /* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+   * 역할: 정렬·간격 */
+  .msg-tpl-workspace { grid-template-columns: minmax(280px, 35%) minmax(0, 65%); }
+  /* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+   * 역할: 정렬·간격 */
+  .msg-tpl-basic-grid { grid-template-columns: minmax(0, 1fr); }
+  /* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+   * 역할: 정렬·간격 */
+  .msg-tpl-config-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (width <= 48rem) {
+  /* [알림 템플릿 관리] 제목 영역 (csm/msg-tpl-screen.js)
+   * 역할: 정렬·간격 */
+  .msg-tpl-heading { align-items: flex-start; }
+  /* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+   * 역할: 크기 */
+  .msg-tpl-breadcrumb { max-width: 70%; }
+  /* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+   * 역할: 정렬·간격 */
+  .msg-tpl-workspace { grid-template-columns: minmax(0, 1fr); }
+  /* [알림 템플릿 관리] 영역 패널 (csm/msg-tpl-screen.js)
+   * 역할: 배치 숨김 */
+  .msg-tpl-editor-panel { display: none; }
+  /* [알림 템플릿 관리] 요소 스타일 (csm/msg-tpl-screen.js)
+   * 역할: 정렬·간격 */
+  .msg-tpl-preview-sample { grid-template-columns: minmax(0, 1fr); }
+}
+
+/*
+[코드 리뷰]
+- 기능: 메시지 템플릿 관리(CSM) 화면의 레이아웃·상태 표시 스타일(84개 규칙)을 정의한다.
+- 데이터 흐름: 화면 JS 가 클래스를 붙여 DOM 생성 → 이 파일의 규칙이 배치·모양을 정하고 공통 모양은 components/common.css 가 정한다.
+- 개선점: TODO:[개선안] 화면 전용 규칙 중 다른 화면과 겹치는 것은 components/ 표준으로 흡수하고, 이 파일은 pages/overrides.css 로 축소한다.
+[초보자 핵심 개념]
+1) 클래스 선택자(.name): HTML/JS 가 요소에 붙인 class 이름과 일치하는 요소에만 규칙이 적용된다. 색인 주석이 그 JS 파일을 알려 준다.
+2) 루트 클래스 + 하위 선택자(.x-page .y): 화면 루트 아래에서만 적용되어 다른 화면의 같은 이름 클래스와 충돌하지 않게 한다.
+*/
+
+/* [알림 문구 관리] 상세조건(보내는 곳·긴급여부): 기본 접힘, 펼치면 조건 칸과 같은 격자에 이어서 놓는다 (msg-tpl-screen.js) */
+.msg-tpl-detail-conditions { display: contents; }
+.msg-tpl-detail-conditions[hidden] { display: none; }

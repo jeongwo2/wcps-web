@@ -1,0 +1,31 @@
+/* ==========================================================================
+ * File    : meet-rsv.css
+ * Desc    : 회의실 예약(USR_MEET_RSV) 조회영역. 4열·열 간격 20px, 레이블 80px → 8px → 입력.
+ * 변경 내역 : 2026-12-28 조회영역 2행 구성으로 정리(옛 규칙은 _legacy-bridge.css 에서 제거)
+ ========================================================================== */
+.meeting-page .meeting-search-panel { display: block; margin: 0; padding: 12px; }
+.meeting-search { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 20px; align-items: center; }
+.meeting-search-fields { display: contents; }
+.meeting-date-field { display: flex; grid-column: span 2; align-items: center; gap: 8px; margin: 0; }
+.meeting-date-field > .form-field-label,
+.meeting-search-options > .form-field-label { flex: 0 0 80px; width: 80px; font-weight: 700; }
+.meeting-date-actions { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.meeting-page .meeting-date-actions > input.form-control { flex: 0 0 11rem; width: 11rem; }
+.meeting-search-options { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.meeting-search-options > .form-field-label { margin-right: -12px; }
+.meeting-search-options .form-radio { min-height: 32px; }
+.meeting-search-options .search-actions { margin-left: auto; }
+
+@media (width <= 75rem) {
+  .meeting-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (width <= 48rem) {
+  .meeting-search { grid-template-columns: minmax(0, 1fr); }
+  .meeting-date-field { grid-column: auto; align-items: flex-start; }
+  .meeting-date-field > .form-field-label { line-height: 32px; }
+  .meeting-date-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .meeting-page .meeting-date-actions > input.form-control { grid-row: 1; grid-column: 1 / -1; width: 100%; }
+  .meeting-search-options .search-actions { justify-content: flex-end; width: 100%; }
+  .meeting-search-options .search-actions .button { flex: 1; min-height: 44px; }
+}

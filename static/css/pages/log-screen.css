@@ -1,0 +1,49 @@
+/* 운영감사 이력 화면 공통 골격 (components/kit/log-screen-kit.js) */
+.log-screen-heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.log-period .form-control { width: 9.5rem; }
+.log-period .toolbar-group { display: inline-flex; gap: var(--space-xs); }
+.log-period { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.log-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin: var(--space-sm) 0; }
+.log-chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
+.log-chip.is-active { font-weight: 700; }
+.log-notice { margin: 0 0 var(--space-xs); font-size: 0.8125rem; }
+.log-grid tbody tr { cursor: pointer; }
+.log-grid tbody tr.is-fail td { color: var(--color-error); }
+.log-grid tbody tr.is-lock td { background: #fff4e5; }
+.log-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm); }
+.log-detail[hidden] { display: none; }
+.log-kv { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-xs) var(--space-sm); margin: 0 0 var(--space-sm); }
+.log-kv dt { color: var(--color-text-secondary); }
+.log-kv dd { margin: 0; overflow-wrap: anywhere; }
+.log-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-sm); font-size: 0.8125rem; }
+.log-extra-summary { margin: 0 0 var(--space-sm); font-weight: 700; }
+.log-help-section h3 { margin: var(--space-sm) 0 var(--space-xs); }
+.log-status-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.log-service.is-delayed { color: var(--color-warning); background: var(--color-warning-soft); }
+.log-service.is-down { color: var(--color-error); background: #fff0ee; }
+.log-service.is-unknown { color: var(--color-text-secondary); background: var(--color-background); }
+.log-refresh { margin-bottom: var(--space-sm); }
+.log-grid tbody tr.is-open td { font-weight: 700; }
+
+/* [메뉴 권한 관리] 상세조건(업무구분·역할유형): 기본 접힘, 펼치면 조건 칸과 같은 격자에 이어서 놓는다 (menu-auth-matrix-screen.js) */
+.menu-auth-detail-conditions { display: contents; }
+.menu-auth-detail-conditions[hidden] { display: none; }
+.menu-auth-menu-find { flex-wrap: wrap; align-items: center; margin: var(--space-sm) 0; }
+
+/* [공휴일 관리] 연간 보기·가져오기 메뉴·영업일 요약 (cim/cal-mgt-screen.js, cal-mgt/month-calendar.js) */
+.cal-mgt-year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-sm); }
+.cal-mgt-year-month h3 { margin: 0 0 var(--space-xs); font-size: 0.875rem; }
+.cal-mgt-import { position: relative; }
+.cal-mgt-import > summary { cursor: pointer; list-style: none; }
+.cal-mgt-import-menu { position: absolute; z-index: 5; display: grid; gap: var(--space-xs); padding: var(--space-xs); background: var(--color-surface, #fff); border: 1px solid var(--color-border, #ccd); }
+.cal-calc-result { padding: var(--space-md); }
+.role-search-form [hidden] { display: none !important; }
+
+/* [표준] 기간 입력이 여러 줄로 접혀도 레이블은 첫 입력칸과 같은 행에 둔다. */
+.search-box .log-search > .form-field.grid-full { grid-column: 1 / -1; width: 100%; align-items: start; }
+.search-box .log-search > .form-field.grid-full > .form-field-label { line-height: 32px; }
+
+@media (width <= 48rem) {
+  /* [주의] 버튼 영역의 4번째 칸 고정을 풀지 않으면 첫 칸 폭이 0이 되어 필드가 겹친다. */
+  .search-box .log-search > .search-actions { grid-area: auto; grid-column: 1 / -1; }
+}

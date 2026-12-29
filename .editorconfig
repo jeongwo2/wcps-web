@@ -1,0 +1,22 @@
+# EditorConfig: 편집기 공통 규칙(UTF-8 고정, 들여쓰기·공백 통일). https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+# 외부 라이브러리 원본은 수정하지 않는다.
+[static/vendor/**]
+indent_style = unset
+indent_size = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+charset = unset

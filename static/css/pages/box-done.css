@@ -1,0 +1,13 @@
+/* ==========================================================================
+ * File    : box-done.css
+ * Desc    : 결재 현황(APR_BOX_DONE). 검색어 칸 너비, 문서번호 복사, 행 선택 표시.
+ * 변경 내역 : 2026-12-28 신규(옛 규칙은 _legacy-bridge.css 에 남아 있다)
+ ========================================================================== */
+.approval-progress-page .approval-progress-search .form-field-wide .form-range { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.approval-progress-page .approval-progress-search .form-field-wide select { flex: 0 0 8rem; width: 8rem; min-width: 0; }
+.approval-progress-page .approval-progress-search .form-field-wide input { flex: 1 1 14rem; width: auto; min-width: 0; }
+.approval-progress-page .approval-progress-list-panel tbody tr { cursor: pointer; }
+.approval-progress-page .approval-progress-document .approval-progress-number { justify-self: start; align-self: flex-start; min-height: 0; padding: 0; border: 0; background: none; color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 400; cursor: copy; }
+.approval-progress-page .approval-progress-actions [aria-disabled='true'] { opacity: 0.6; cursor: help; }
+.approval-progress-asof { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 0.8125rem; text-align: right; }
+.approval-progress-page .approval-progress-date span { white-space: nowrap; }

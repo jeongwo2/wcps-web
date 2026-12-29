@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
+  <display-name>WCPS Web</display-name>
+  <welcome-file-list><welcome-file>index.html</welcome-file></welcome-file-list>
+  <mime-mapping><extension>mjs</extension><mime-type>application/javascript</mime-type></mime-mapping>
+  <mime-mapping><extension>wasm</extension><mime-type>application/wasm</mime-type></mime-mapping>
+  <error-page><error-code>403</error-code><location>/pages/error/403.html</location></error-page>
+  <error-page><error-code>404</error-code><location>/pages/error/404.html</location></error-page>
+  <error-page><error-code>500</error-code><location>/pages/error/500.html</location></error-page>
+</web-app>

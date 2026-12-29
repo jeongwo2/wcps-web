@@ -1,0 +1,83 @@
+/* ==========================================================================
+ * File    : box-wait.css
+ * Desc    : 결재 대기함(APR_BOX_WAIT). 구분 칩, 검색(레이블 80px → 8px → 입력), 목록 6 : 미리보기 4.
+ * 변경 내역 : 2026-12-28 옛 규칙(_legacy-bridge.css)을 대신해 새로 정리
+ ========================================================================== */
+.approval-wait-page { gap: 8px; min-width: 0; }
+.approval-wait-page-title { margin: 0; font-size: 1.125rem; }
+.approval-wait-page .panel { min-width: 0; margin: 0; padding: 12px; }
+.approval-wait-page .panel-heading { flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.approval-wait-page .panel-heading h2 { margin: 0; font-size: 1rem; }
+
+.approval-wait-banner,
+.approval-wait-tools,
+.approval-wait-bulk,
+.approval-wait-navigation,
+.approval-wait-actions,
+.approval-wait-chips,
+.approval-wait-phrases { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.approval-wait-banner { justify-content: space-between; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); }
+.approval-wait-banner[hidden] { display: none; }
+.approval-wait-chip { min-height: 36px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); font-weight: 600; cursor: pointer; }
+.approval-wait-chip[aria-checked='true'] { border-color: var(--color-brand); color: var(--color-brand-strong); font-weight: 800; box-shadow: inset 0 0 0 1px var(--color-brand); }
+.approval-wait-check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.approval-wait-check input { margin: 0; }
+
+.approval-wait-page form.approval-wait-search { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: 8px 20px; margin: 0; padding: 12px; }
+.approval-wait-page form.approval-wait-search .form-field { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 8px; margin: 0; }
+.approval-wait-page form.approval-wait-search .form-field > :is(select, input) { grid-column: 2; justify-self: stretch; width: 100%; min-width: 0; margin: 0; }
+.approval-wait-page form.approval-wait-search .form-field > .form-field-label { width: 80px; margin: 0; }
+.approval-wait-page form.approval-wait-search .search-actions { grid-column: 1 / -1; justify-content: flex-end; margin: 0; }
+
+.approval-wait-split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); align-items: start; gap: 8px; }
+.approval-wait-tools select { width: auto; }
+.approval-wait-bulk { margin-bottom: 8px; }
+.approval-wait-list .simple-table th:nth-child(1) { width: 44px; }
+.approval-wait-list .simple-table th:nth-child(2) { width: 56px; }
+.approval-wait-list .simple-table th:nth-child(3) { width: 72px; }
+.approval-wait-list .simple-table th:nth-child(5) { width: 100px; }
+.approval-wait-list .simple-table th:nth-child(6) { width: 104px; }
+.approval-wait-list .simple-table td { vertical-align: middle; white-space: normal; }
+.approval-wait-list .simple-table small { display: block; color: var(--color-text-secondary); }
+.approval-wait-title { text-align: left; }
+.approval-wait-title-button { padding: 0; border: 0; background: none; color: var(--color-brand-strong); font-weight: 400; text-align: left; cursor: pointer; }
+.approval-wait-title.is-unread .approval-wait-title-button { font-weight: 800; }
+.approval-wait-title-button[aria-pressed='true'] { text-decoration: underline; }
+
+.approval-wait-preview-heading h3 { margin: 4px 0; font-size: 1.0625rem; }
+.approval-wait-preview-heading p { margin: 0; }
+.approval-wait-badge { font-weight: 700; }
+.approval-wait-navigation { justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--color-border); }
+.approval-wait-preview .portal-body { white-space: pre-line; }
+.approval-wait-page .approval-wait-preview .detail-form-grid,
+.approval-wait-modal .detail-form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.approval-wait-page .approval-wait-preview .detail-form-grid .form-field,
+.approval-wait-modal .detail-form-grid .form-field { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; margin: 0; }
+.approval-wait-page .approval-wait-preview .detail-form-grid .form-field-value,
+.approval-wait-modal .detail-form-grid .form-field-value { min-height: 0; padding: 0; border: 0; background: none; }
+.approval-wait-comment { display: grid; gap: 4px; margin-top: 8px; padding: 12px; border-radius: 6px; background: var(--color-form-bg); }
+.approval-wait-comment label { font-weight: 700; }
+.approval-wait-comment > span { justify-self: end; }
+.approval-wait-comment textarea[aria-invalid='true'] { border-color: var(--color-error); }
+.approval-wait-error { margin: 0; color: var(--color-error); }
+.approval-wait-error:empty { display: none; }
+.approval-wait-phrase { padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); font-size: 0.8125rem; cursor: pointer; }
+.approval-wait-actions { justify-content: flex-end; margin-top: 8px; }
+.approval-wait-actions .button { min-width: 96px; }
+
+.approval-wait-modal { width: min(960px, calc(100vw - 2rem)); max-width: 960px; }
+.approval-wait-modal .modal-body { max-height: calc(100dvh - 8rem); overflow: auto; }
+.approval-wait-dialog { display: grid; gap: 8px; }
+
+@media (width <= 80rem) {
+  .approval-wait-split { grid-template-columns: minmax(0, 1fr); }
+  .approval-wait-preview { display: none; }
+  .approval-wait-page form.approval-wait-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (width <= 48rem) {
+  .approval-wait-page form.approval-wait-search { grid-template-columns: minmax(0, 1fr); }
+  /* 모바일: 처리 버튼을 팝업 아래에 고정하고 엄지로 누를 수 있게 키운다. */
+  .approval-wait-actions { position: sticky; bottom: 0; padding: 8px 0; background: var(--color-surface); }
+  .approval-wait-actions .button { flex: 1; min-height: 44px; }
+}

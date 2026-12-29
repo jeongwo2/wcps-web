@@ -1,0 +1,536 @@
+/* ==========================================================================
+ * File    : pages/brd-mgt.css
+ * Desc    : 게시판 관리 화면의 검색·툴바·목록 레이아웃(최소 폭 81.25rem)
+ * 주사용 화면: 게시판 관리(CSM) - pages/csm/brd-mgt.html
+ * 의존 공통 : base/variables.css 토큰, components/common.css(.button·.search-box·.panel 등 공통 컴포넌트). common.css 의 @import 순서로 로드된다
+ * 변경 내역 : 2026-12-24 - 파일 머리 주석·클래스 사용 색인 추가
+ * [주의] 이 화면 전용 클래스만 둔다. 다른 화면에서도 쓰는 규칙은 components/ 로 승격한다(docs/css-standardization.md).
+ * [클래스 색인] 아래 "클래스 사용 색인" 주석에 패밀리별 사용처(공통 JS 컴포넌트·화면 JS·HTML)를 적었다.
+ ========================================================================== */
+/* [클래스 사용 색인] 이 파일 전체
+ * (자동 조사: JS·HTML 에 클래스명이 문자열로 등장하는 파일 기준. 템플릿 조합으로 만드는 동적 클래스는 누락될 수 있다 [확인 필요])
+ * 패밀리(클래스 수)  사용처(컴포넌트=공통 JS, 화면=화면 JS, HTML)  | 루트 클래스의 배치
+ *  .brd-post-*  (11개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-post-panel
+ *  .brd-action-*  (8개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-action-footer → flex
+ *  .brd-auth-*  (7개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-auth-filters → flex
+ *  .brd-board-*  (5개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-board-panel
+ *  .brd-comment-*  (5개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-comment-section
+ *  .brd-history-*  (4개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-history-footer → flex
+ *  .brd-unmask-*  (4개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-unmask-popup
+ *  .brd-search-*  (3개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-search-box
+ *  .brd-toolbar-*  (3개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-toolbar
+ *  .status-*  (3개)  사용처 미확인 [확인 필요: 동적 조합·미사용 가능]  | .status-published
+ *  .brd-field-*  (2개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-field → grid
+ *  .brd-mgt-*  (1개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-mgt-page
+ *  .brd-popup-*  (1개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-popup-actions → flex
+ *  .brd-panel-*  (1개)  [화면] pages/csm/brd-mgt-screen.js  | .brd-panel-heading → flex
+ *  … 외 7개 패밀리(클래스가 적은 순)
+ */
+
+/* [게시판 관리] 화면 전체 레이아웃 컨테이너 (csm/brd-mgt-screen.js)
+ * 역할: 크기·여백 */
+.brd-mgt-page {
+  width: 100%; /* 부모 너비에 맞춤 */
+  max-width: 130rem;
+  min-width: 81.25rem;
+  margin: 0 auto; /* 가로 중앙 정렬 */
+}
+
+/* [게시판 관리] 조회 조건 영역 외 3개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 여백·색·테두리 */
+.brd-search-box,
+.brd-toolbar,
+.brd-board-panel,
+.brd-post-panel {
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface);
+}
+
+/* [게시판 관리] 조회 조건 영역 외 1개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 여백 */
+.brd-search-box,
+.brd-toolbar {
+  margin-bottom: 8px;
+}
+
+/* [게시판 관리] 조회 조건 영역 외 12개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.brd-auth-filters,
+.brd-post-meta,
+.brd-post-popup-footer,
+.brd-auth-footer,
+.brd-popup-actions,
+.brd-action-footer,
+.brd-history-footer,
+.brd-panel-heading,
+.brd-toolbar-top,
+.brd-toolbar-actions,
+.brd-post-actions,
+.brd-board-actions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+}
+
+/* [게시판 관리] 입력 항목 (csm/brd-mgt-screen.js)
+ * 역할: 글자 */
+.brd-field-label {
+  font-weight: 700;
+  font-size: 0.8125rem;
+}
+
+/* [공통] 입력 폼 (57개 파일: 화면 amm/map-grp-screen.js, 화면 amm/map-usr-exception-screen.js 외)
+ * 역할: 크기·색·테두리 */
+.brd-search-grid .form-control,
+.brd-toolbar .form-control,
+.brd-mgt-page .form-control {
+  height: 32px; /* 컨트롤 표준 높이 32px */
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [게시판 관리] 작업 버튼 영역 외 3개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 정렬·간격 */
+.brd-toolbar-top,
+.brd-panel-heading,
+.brd-auth-footer,
+.brd-history-footer {
+  justify-content: space-between; /* 양 끝 정렬 */
+}
+
+/* [게시판 관리] 탭 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.brd-board-tabs {
+  display: flex; /* 플렉스 배치 */
+  gap: 4px;
+  flex: 1;
+}
+
+/* [게시판 관리] 탭 (csm/brd-mgt-screen.js)
+ * 역할: 색·테두리·동작·넘침 */
+.brd-board-tab {
+  border: 0;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: transparent;
+  cursor: pointer; /* 클릭 가능 표시 */
+}
+
+/* [게시판 관리] 작업 버튼 영역 (csm/brd-mgt-screen.js)
+ * 역할: 여백 */
+.brd-toolbar-actions {
+  margin-left: auto;
+}
+
+/* [게시판 관리] 본문 영역 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드 */
+.brd-content {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* [게시판 관리] 영역 패널 외 1개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 크기 */
+.brd-board-panel,
+.brd-post-panel {
+  min-width: 0; /* Flex/Grid 자식 너비 초과 방지 */
+}
+
+/* [게시판 관리] 제목 영역 (csm/brd-mgt-screen.js)
+ * 역할: 여백·글자 */
+.brd-panel-heading h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* [게시판 관리] 탭 외 3개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.brd-board-table,
+.brd-post-table,
+.brd-auth-table,
+.brd-history-table {
+  width: 100%; /* 부모 너비에 맞춤 */
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.brd-board-table th,
+.brd-board-table td,
+.brd-post-table th,
+.brd-post-table td,
+.brd-auth-table th,
+.brd-auth-table td,
+.brd-history-table th,
+.brd-history-table td {
+  height: 36px;
+  border: 1px solid var(--color-border);
+  padding: 4px 6px;
+  text-align: center;
+}
+
+/* [공통] 입력 항목 (13개 파일: 화면 amm/map-usr-screen.js, 화면 amm/menu-tree-screen.js 외)
+ * 역할: 색·테두리 */
+.brd-board-table tr.is-selected {
+  background: var(--color-selected);
+  box-shadow: inset 3px 0 var(--color-brand);
+}
+
+/* [게시판 관리] 탭 (csm/brd-mgt-screen.js)
+ * 역할: 기타 */
+.brd-post-table {
+  table-layout: fixed;
+}
+
+.brd-post-table th:nth-child(1) { width: 52px; }
+.brd-post-table th:nth-child(2) { width: 70px; }
+.brd-post-table th:nth-child(3) { width: auto; text-align: left; }
+.brd-post-table th:nth-child(4) { width: 90px; }
+.brd-post-table th:nth-child(5) { width: 140px; }
+.brd-post-table th:nth-child(6) { width: 60px; }
+.brd-post-table th:nth-child(7) { width: 60px; }
+.brd-post-table th:nth-child(8) { width: 70px; }
+
+/* [게시판 관리] 버튼·링크 (csm/brd-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자·동작·넘침 */
+.brd-post-link {
+  width: 100%; /* 부모 너비에 맞춤 */
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer; /* 클릭 가능 표시 */
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+/* [게시판 관리] 작업 버튼 영역 외 1개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 정렬·간격·여백 */
+.brd-board-actions,
+.brd-post-actions {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-top: 8px;
+}
+
+/* [게시판 관리] 요약·통계 카드 (csm/brd-mgt-screen.js)
+ * 역할: 배치 인라인 블록·여백·색·테두리·글자 */
+.brd-status {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 999px; /* 모서리 둥글게 */
+  font-weight: 700;
+}
+
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리 */
+.status-published { color: #18794e; background: #e8f5ee; }
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리 */
+.status-hidden { color: #a85b00; background: #fff3d6; }
+/* [사용처 미확인] 요약·통계 카드 [확인 필요: 동적 조합·미사용 가능]
+ * 역할: 색·테두리 */
+.status-deleted { color: var(--color-error); background: #fdeceb; }
+
+/* [게시판 관리] 빈 목록 안내 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리 */
+.brd-empty {
+  min-height: 120px;
+  display: grid; /* 그리드 배치 */
+  place-items: center;
+  color: var(--color-text-secondary);
+  border: 1px dashed var(--color-border);
+  margin-top: 8px;
+}
+
+/* [게시판 관리] 팝업 외 4개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 크기 */
+.brd-auth-popup,
+.brd-post-popup,
+.brd-action-popup,
+.brd-history-popup,
+.brd-unmask-popup {
+  min-width: 900px;
+  max-width: calc(100vw - 80px);
+}
+
+/* [게시판 관리] 조회 조건 영역 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드·여백 */
+.brd-auth-filters {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 220px 1fr auto auto;
+  margin-bottom: 8px;
+}
+
+/* [게시판 관리] 요소 스타일 외 3개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스·글자 */
+.brd-inline-check,
+.brd-auth-permissions label,
+.brd-unmask-reason,
+.brd-action-reason {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리] 요소 스타일 외 2개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 크기·색·테두리·동작·넘침 */
+.brd-auth-scroll,
+.brd-table-scroll,
+.brd-history-scroll {
+  max-height: 300px;
+  overflow: auto; /* 넘치면 스크롤 */
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+}
+
+/* [게시판 관리] 건수 표시 (csm/brd-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.brd-auth-total {
+  min-height: 40px;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스·여백 */
+.brd-auth-permissions {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 12px;
+  margin: 8px 0;
+}
+
+/* [게시판 관리] 하단 영역 외 2개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 정렬·간격·여백 */
+.brd-auth-footer,
+.brd-history-footer,
+.brd-action-footer {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  margin-top: 8px;
+}
+
+/* [게시판 관리] 하단 영역 (csm/brd-mgt-screen.js)
+ * 역할: 여백 */
+.brd-auth-footer strong {
+  margin-right: auto;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 여백·색·테두리 */
+.brd-post-article {
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  padding: 12px;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 글자 */
+.brd-post-category {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 크기·색·테두리·글자 */
+.brd-post-meta {
+  min-height: 36px;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리] 본문 영역 (csm/brd-mgt-screen.js)
+ * 역할: 크기·여백·글자 */
+.brd-post-body {
+  min-height: 120px;
+  padding: 12px 0;
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스·여백·색·테두리·글자 */
+.brd-post-file {
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  justify-content: space-between; /* 양 끝 정렬 */
+  border-top: 1px solid var(--color-border-light);
+  padding-top: 8px;
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리] 영역 패널 (csm/brd-mgt-screen.js)
+ * 역할: 여백 */
+.brd-comment-section {
+  margin-top: 10px;
+}
+
+.brd-comment-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+}
+
+/* [게시판 관리] 행 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드·크기·색·테두리·글자 */
+.brd-comment-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 90px 120px 1fr auto;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  min-height: 38px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리] 작업 버튼 영역 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스 */
+.brd-comment-actions {
+  display: flex; /* 플렉스 배치 */
+  gap: 4px;
+}
+
+/* [게시판 관리] 요소 스타일 외 1개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 색·테두리 */
+.brd-comment-time,
+.brd-comment-text {
+  color: var(--color-text-secondary);
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 여백·색·테두리·글자 */
+.brd-action-history {
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 6px; /* 모서리 둥글게 */
+  background: var(--color-surface-muted);
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리] 팝업 (csm/brd-mgt-screen.js)
+ * 역할: 정렬·간격·여백·색·테두리 */
+.brd-post-popup-footer {
+  justify-content: flex-end; /* 오른쪽 정렬 */
+  flex-wrap: wrap;
+  border-top: 1px solid var(--color-border-light);
+  padding-top: 8px;
+}
+
+/* [게시판 관리] 요약·통계 카드 (csm/brd-mgt-screen.js)
+ * 역할: 글자 */
+.brd-action-summary {
+  font-weight: 700;
+}
+
+/* [게시판 관리] 목록 (csm/brd-mgt-screen.js)
+ * 역할: 크기·여백·색·테두리·동작·넘침 */
+.brd-action-list {
+  max-height: 220px;
+  overflow: auto; /* 넘치면 스크롤 */
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  margin-bottom: 10px;
+}
+
+/* [게시판 관리] 행 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드·크기·여백·색·테두리·글자 */
+.brd-action-row {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 1fr 220px;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 0.8125rem;
+}
+
+/* [게시판 관리 외 1개 화면] 요소 스타일 (csm/brd-mgt-screen.js 외 1)
+ * 역할: 색·테두리 */
+.brd-action-row.is-excluded {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드·여백 */
+.brd-action-reason {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 90px 1fr;
+  margin: 10px 0;
+}
+
+/* [게시판 관리] 요소 스타일 외 1개 클래스 (csm/brd-mgt-screen.js)
+ * 역할: 색·테두리·글자 */
+.brd-action-warning,
+.brd-unmask-warning {
+  color: var(--color-error);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* [공통] 버튼·링크 (21개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 색·테두리 */
+.button-danger {
+  border-color: var(--color-error) !important;
+  background: var(--color-error) !important;
+  color: #fff !important;
+}
+
+/* [게시판 관리] 하단 영역 (csm/brd-mgt-screen.js)
+ * 역할: 정렬·간격·여백·색·테두리 */
+.brd-history-footer {
+  justify-content: space-between; /* 양 끝 정렬 */
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+}
+
+/* [게시판 관리] 팝업 (csm/brd-mgt-screen.js)
+ * 역할: 여백 */
+.brd-unmask-popup > p {
+  margin: 8px 0;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 배치 플렉스·크기·여백·색·테두리·글자 */
+.brd-unmask-result {
+  min-height: 42px;
+  display: flex; /* 플렉스 배치 */
+  align-items: center; /* 세로 중앙 정렬 */
+  font-weight: 700;
+  border: 1px solid var(--color-border);
+  border-radius: 6px; /* 모서리 둥글게 */
+  padding: 8px;
+}
+
+/* [게시판 관리] 요소 스타일 (csm/brd-mgt-screen.js)
+ * 역할: 배치 그리드·여백 */
+.brd-unmask-reason {
+  display: grid; /* 그리드 배치 */
+  grid-template-columns: 90px 1fr;
+  margin-top: 8px;
+}
+
+@media (max-width: 64rem) {
+  /* [게시판 관리] 화면 전체 레이아웃 컨테이너 (csm/brd-mgt-screen.js)
+   * 역할: 크기 */
+  .brd-mgt-page {
+    min-width: 64rem;
+  }
+
+  /* [게시판 관리] 본문 영역 (csm/brd-mgt-screen.js)
+   * 역할: 정렬·간격 */
+  .brd-content {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+/*
+[코드 리뷰]
+- 기능: 게시판 관리(CSM) 화면의 레이아웃·상태 표시 스타일(68개 규칙)을 정의한다.
+- 데이터 흐름: 화면 JS 가 클래스를 붙여 DOM 생성 → 이 파일의 규칙이 배치·모양을 정하고 공통 모양은 components/common.css 가 정한다.
+- 개선점: TODO:[개선안] 화면 전용 규칙 중 다른 화면과 겹치는 것은 components/ 표준으로 흡수하고, 이 파일은 pages/overrides.css 로 축소한다.
+[초보자 핵심 개념]
+1) 클래스 선택자(.name): HTML/JS 가 요소에 붙인 class 이름과 일치하는 요소에만 규칙이 적용된다. 색인 주석이 그 JS 파일을 알려 준다.
+2) 루트 클래스 + 하위 선택자(.x-page .y): 화면 루트 아래에서만 적용되어 다른 화면의 같은 이름 클래스와 충돌하지 않게 한다.
+*/

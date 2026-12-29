@@ -1,0 +1,61 @@
+/* ==========================================================================
+ * File    : variables.css
+ * Desc    : 공통 색상, 간격, 모서리, 사이드바 너비와 글꼴 토큰 정의
+ * 주사용 화면: 로그인, 대시보드 및 업무 화면 전체
+ * 지원 해상도: 공통 토큰으로 모든 화면 너비에 적용; 별도 분기 없음
+ * 의존 공통 : 없음; common.js에서 다른 공통 CSS보다 먼저 로드
+ * 변경 내역 : 2026-12-28 - 조회영역 배경 토큰(--color-search-bg) 추가, 폼 배경 #F1F5F9
+ *             2026-12-27 - 입력 폼 영역 기본 배경 토큰(--color-form-bg) 추가
+ *             2026-12-27 - 상태색 토큰(success·warning·warning-soft) 추가(UI 표준 v1.3)
+ *             2026-11-14 - 적용 범위와 의존 관계 주석 보강
+ *             2026-11-11 - 적용 범위와 토큰 설명 주석 정리
+ ========================================================================== */
+
+/* UI설명: 공통 디자인 토큰. 사용처: common.js에서 로드하는 전체 화면.
+ * 직접 사용 확인 클래스: 없음 (:root 변수 정의).
+ */
+:root {
+  /* 공통 색상: 용도별 토큰을 사용하여 화면 간 색상 변경을 일관되게 적용한다. */
+  --color-brand: #164b8e;
+  --color-brand-hover: #10396e;
+  --color-brand-strong: #0c376e;
+  --color-brand-soft: #eaf2ff;
+  --color-accent: #2f6fc0;
+  --color-text-primary: #1f2937;
+  --color-text-secondary: #526174;
+  --color-background: #f4f6f9;
+  --color-surface: #fff;
+  --color-search-bg: #eef4fc; /* [표준] 조회 조건 영역 배경 (UI 표준 v1.4) */
+  --color-form-bg: #f1f5f9; /* [표준] 입력 폼 영역 배경. 페이지 배경(--color-background)과는 테두리로 구분 */
+  --color-border: #d8e0eb;
+  --color-selected: #e8f1ff;
+  --color-notice-background: #fff7df;
+  --color-notice-text: #6b4c00;
+  --color-error: #b42318;
+  --color-error-soft: #fff1f0;
+  /* 상태색(UI 표준 v1.3 의미 토큰): 이미 화면에서 같은 값으로 쓰던 색만 토큰화했다. 글자 대비는 흰색/연한 배경 기준 4.5:1 이상 */
+  --color-success: #176b45;
+  --color-warning: #76520a;
+  --color-warning-soft: #fff4d6;
+  /* 간격과 모서리: 공통 컴포넌트의 기본 배치와 크기를 정의한다. */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --radius-control: 6px;
+  --radius-panel: 0.75rem;
+  --control-height: 32px;
+  --kpi-card-height: 44px;
+  --select-width: 160px;
+  --code-input-width: 200px;
+  --search-input-width: 250px;
+  --tab-indicator-width: 2px; /* 탭 선택 인디케이터 두께(지침: 2px) */
+  --label-control-gap: 8px;
+  --field-gap: 20px;
+  --screen-section-gap: 8px;
+  --shadow-panel: 0 0.25rem 1rem rgb(28 57 90 / 7%);
+  /* 앱 레이아웃과 기본 글꼴 설정. */
+  --sidebar-width: 14.5rem;
+  --font-family-body: Pretendard, 'Malgun Gothic', system-ui, sans-serif;
+}

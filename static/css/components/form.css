@@ -1,0 +1,134 @@
+/* ==========================================================================
+ * File    : components/form.css
+ * Desc    : 폼 컨트롤(fieldset·input·select·textarea)과 표 보조 규칙 - 좁은 화면에서도 레이아웃이 늘어나지 않게 하는 안전 기본값
+ * 주사용 화면: 전 화면의 폼·목록 표
+ * 의존 공통 : base/variables.css(--color-brand). common.css·_legacy-bridge.css 다음, vendor CSS 이전에 로드된다.
+ * 구성    : 아래 [병합 원본] 순서가 곧 적용 순서이므로 바꾸지 않는다(구 form.css + table.css 통합).
+ * 변경 내역 : 2026-12-24 - form.css·table.css 통합, 파일 머리 주석 최신화
+ * [주의] 입력 높이 2rem(32px)은 --control-height 와 같은 값이다. 값 변경 시 common.css 조회폼 규칙(32px)도 함께 확인한다.
+ ========================================================================== */
+
+/* ---- [병합 원본] components/form.css ---- */
+/* 공통 폼: 좁은 화면에서도 필드와 긴 입력값이 레이아웃을 늘리지 않는다. */
+fieldset { min-width: 0; }
+input, select, textarea { max-width: 100%; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select {
+  height: 2rem; /* 32px (16px 기준) - 높이 */
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* ---- [병합 원본] components/table.css ---- */
+/* 큰 목록은 표 영역 안에서 스크롤하고 열 제목의 한국어 줄바꿈을 유지한다. */
+/* [공통] 표 (19개 파일: 화면 amm/map-usr-exception-screen.js, 화면 amm/menu-auth-matrix-screen.js 외)
+ * 역할: 기타 스타일
+ */
+.table-scroll { overscroll-behavior-x: contain; }
+/* [공통] 탭 (16개 파일: 화면 amm/menu-auth-matrix-screen.js, 화면 cim/cal-mgt-screen.js 외)
+ * 역할: 글자 모양
+ */
+.simple-table th { word-break: keep-all; }
+
+/*
+[코드 리뷰]
+- 기능: 폼 컨트롤의 최대 너비·높이·키보드 포커스 표시와 큰 표의 가로 스크롤 처리를 공통으로 보장한다.
+- 데이터 흐름: 모든 화면의 input/select/table 에 요소 선택자로 적용 → common.css 의 클래스 규칙이 그 위에 세부 모양을 덮는다.
+- 개선점: TODO:[개선안] 요소 선택자 기본값이므로 components/controls.css 신설 시 그쪽으로 이전한다.
+[초보자 핵심 개념]
+1) :focus-visible: 키보드로 이동했을 때만 포커스 윤곽선을 보여 접근성을 지키면서 마우스 클릭 시에는 거슬리지 않게 한다.
+2) min-width: 0: flex/grid 자식은 기본적으로 내용만큼 늘어나므로 0 을 주어야 좁은 화면에서 긴 입력값이 레이아웃을 밀어내지 않는다.
+*/
+
+/* [공통] 입력칸 + 글자 수 한 행 표준 (cim/sys-application/basic-tab.js, cim/msg-mgt-screen.js, cim/sec-pol-screen.js)
+ * 역할: "라벨 · 입력칸 · (10/500)"을 한 행에 두고, 입력칸은 글자 수를 뺀 나머지 폭을 모두 사용한다.
+ * 사용법: 입력칸과 글자 수 <small>을 감싼 div 에 .form-inline-fill 을 붙인다(UI 표준 v1.3 입력 폼).
+ */
+.form-inline-fill {
+  display: flex;
+  flex: 1 1 0; /* 라벨을 뺀 나머지 폭을 이 묶음이 모두 차지 */
+  flex-wrap: nowrap; /* [주의] 삭제 금지: 글자 수가 다음 줄로 내려가는 현상 방지 */
+  align-items: flex-end; /* 입력칸이 여러 줄이어도 글자 수는 아래쪽에 맞춤 */
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.form-inline-fill > .form-control,
+.sec-pol-row .form-inline-fill > .form-control {
+  flex: 1 1 0; /* 글자 수 안내를 뺀 폭을 모두 사용 */
+  width: auto;
+  min-width: 0;
+}
+
+.form-inline-fill > small {
+  flex: 0 0 auto;
+  white-space: nowrap; /* (10/500) 이 줄바꿈되지 않게 */
+}
+
+.form-inline-fill > label {
+  flex: 0 0 auto; /* 행 안에 라벨이 있는 경우(변경 사유 등) 라벨은 줄이지 않는다 */
+  align-self: center;
+}
+
+/* [공통] 입력 폼 영역(테두리 상자) 표준
+ * 역할: 입력 폼을 감싸는 영역의 배경·테두리·여백. 배경은 --color-form-bg 토큰(#F1F5F9)을 쓴다.
+ * 사용법: 폼을 감싸는 요소에 .form-area 를 붙인다. 이미 .role-mgt-form-grid 를 쓰는 화면은 같은 토큰을 쓴다.
+ */
+.form-area,
+.detail-form-grid:not([class*="search"]),
+.user-editor-fields,
+div.approval-line-fields,
+div.leave-request__fields,
+form.developer-page__form,
+form.ua-assignment-form {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-form-bg); /* [표준] 모든 화면의 폼 영역 배경 #F1F5F9 (UI 표준 v1.4) */
+}
+
+/* [공통] 조회 조건 영역 배경 표준 (UI 표준 v1.4)
+ * 사용법: 새 화면은 .search-box 를 쓴다. 아래 나머지는 이름이 다른 기존 조회영역이다.
+ */
+:is(section, form).search-box,
+section.faq-search-panel,
+section.help-search-panel,
+section.survey-search-panel,
+section.msg-tpl-search-box,
+section.noti-search-box,
+section.approval-progress-search-panel,
+section.ua-search-panel,
+form.notice-board__search,
+form.organization-filter-form,
+.panel:has(> .developer-page__filters) {
+  background: var(--color-search-bg);
+}
+
+/* [공통] 이미 자기 여백이 있는 입력 폼 영역은 배경만 표준으로 맞춘다. */
+section.approval-draft-info,
+section.approval-draft-document {
+  background: var(--color-form-bg);
+}
+
+/* [공통] 조회영역 표준(UI 표준 v1.4) - 개발자 화면: 레이블 80px | 8px | 입력, 4열·열 간격 20px. 레이블과 입력은 항상 같은 행. */
+.developer-page__filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 20px; align-items: center; }
+.developer-page__filters > div:not(.search-actions) { display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: 8px; align-items: center; min-width: 0; }
+.developer-page .developer-page__filters > div > label { margin: 0; }
+.developer-page__filters > button { justify-self: start; }
+.developer-page__filters > .search-actions { display: flex; grid-column: 1 / -1; justify-self: end; gap: 10px; }
+
+/* 80px 에서 두 줄이 되는 레이블도 컨트롤 높이(32px)를 넘지 않게 한다. */
+.search-box .form-field-label,
+.event-search-row .form-field-label { line-height: 16px; }
+
+@media (width <= 80rem) { .developer-page__filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (width <= 64rem) { .developer-page__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (width <= 38rem) { .developer-page__filters { grid-template-columns: minmax(0, 1fr); } }
+
+/* 조회영역의 체크 항목도 레이블 폭 80px 표준을 따른다(2026-12-28). */
+.search-box .form-field > .form-field-label:has(+ input[type="checkbox"]) {
+  flex: 0 0 80px;
+  width: 80px;
+}
